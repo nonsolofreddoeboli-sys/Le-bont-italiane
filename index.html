@@ -257,6 +257,78 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  .home-box-placeholder-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid #d8c8ba;border-radius:50%;color:var(--espresso);font:300 28px/1 var(--sans);opacity:.7}
  @media(max-width:760px){.home-box-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}.home-box-placeholder{min-height:0}}
  @media(max-width:390px){.menu-toggle{padding-left:32px!important}.menu-toggle i{width:21px!important;flex-basis:21px!important}.menu-toggle span{font-size:12px!important}}
+
+/* AGGIORNAMENTO HOMEPAGE — MENU VERTICALE E QUATTRO BOX */
+.menu-toggle{
+  display:grid!important;
+  grid-template-columns:24px auto;
+  grid-template-rows:repeat(3,3px);
+  column-gap:10px!important;
+  row-gap:4px!important;
+  align-content:center;
+  align-items:center;
+  justify-content:center;
+  width:auto!important;
+  min-width:0!important;
+  height:54px!important;
+  padding:0 2px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.menu-toggle i{
+  grid-column:1;
+  width:24px!important;
+  height:2.5px!important;
+  min-height:2.5px;
+  flex:none!important;
+  border-radius:2px;
+  background:var(--espresso)!important;
+}
+.menu-toggle i:nth-of-type(1){grid-row:1}
+.menu-toggle i:nth-of-type(2){grid-row:2}
+.menu-toggle i:nth-of-type(3){grid-row:3}
+.menu-toggle span{
+  grid-column:2;
+  grid-row:1 / 4;
+  align-self:center;
+  color:var(--espresso)!important;
+  font-weight:800!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.9),0 2px 3px rgba(48,27,19,.25)!important;
+}
+.home-box-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:18px!important;
+}
+.home-box-placeholder{
+  aspect-ratio:4/3;
+  min-height:150px;
+  justify-content:center;
+  align-items:center;
+  border:1.5px dashed #c9b5a6!important;
+  border-radius:16px;
+  background:#faf7f4!important;
+  box-shadow:none!important;
+}
+.home-box-placeholder-mark{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:42px;
+  height:42px;
+  border:1px solid #c9b5a6;
+  border-radius:50%;
+  color:var(--coffee-mid);
+  font:300 30px/1 var(--sans);
+}
+@media(max-width:760px){
+  .home-box-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+}
+@media(max-width:390px){
+  .menu-toggle{min-width:0!important;padding:0 2px!important;column-gap:8px!important}
+}
+
 </style>
 </head>
 <body>
