@@ -329,6 +329,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .menu-toggle{min-width:0!important;padding:0 2px!important;column-gap:8px!important}
 }
 
+
+/* Tre box promozionali: simboli e locandine a schermo intero */
+.home-promo-boxes{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:20px!important}
+.home-promo-tile{min-width:0;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:24px 12px;border:1px solid #d9c9bc;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#faf7f3 100%);color:var(--espresso);box-shadow:0 7px 22px rgba(48,27,19,.055);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.home-promo-tile:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(48,27,19,.12)}
+.home-promo-tile:disabled{opacity:.55;cursor:default}
+.home-promo-symbol{display:grid;place-items:center;width:68px;height:68px;color:var(--espresso)}
+.home-promo-symbol svg{display:block;width:100%;height:100%}
+.home-promo-label{color:var(--espresso);font:700 16px/1.3 var(--sans);letter-spacing:.07em;text-align:center}
+.promotion-open{overflow:hidden!important}
+.promotion-lightbox{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,15,12,.96);overscroll-behavior:contain}
+.promotion-lightbox-image{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.promotion-lightbox-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:1;display:grid;place-items:center;width:48px;height:48px;border:1px solid rgba(255,255,255,.7);border-radius:50%;background:rgba(35,25,20,.78);color:#fff;font:300 38px/1 var(--sans);cursor:pointer}
+@media(max-width:760px){.home-promo-boxes{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}.home-promo-tile{min-height:132px;padding:14px 5px;gap:10px;border-radius:13px}.home-promo-symbol{width:48px;height:48px}.home-promo-label{font-size:12px;letter-spacing:.04em}.promotion-lightbox{padding:10px}.promotion-lightbox-close{width:42px;height:42px;font-size:34px}}
 </style>
 </head>
 <body>
@@ -393,63 +407,57 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   function renderHome(){
     const root=$('site-main');root.replaceChildren();
     const shell=make('div','home-page');
-    const promo=make('section','home-section promo-section');
-    const promoInner=make('div','container');
-    promoInner.append(make('h2','home-section-title','PROMO DEL MESE'));
-    const productOffers=(Array.isArray(SETTINGS.offers)?SETTINGS.offers:[])
-      .filter(o=>o&&o.visible!==false&&o.image)
-      .sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
-    if(SETTINGS.offerMode==='products'&&productOffers.length){
-      const promoGrid=make('div','home-promo-grid');
-      productOffers.forEach(o=>{
-        const card=make('article','home-promo-card');
-        const img=make('img');setImage(img,o.image);img.alt=o.title||'Prodotto in promozione';card.append(img);
-        const body=make('div','home-promo-body');body.append(make('h3','',o.title||'Offerta'));
-        if(o.text)body.append(make('p','',o.text));
-        const prices=make('div','home-promo-prices');
-        if(o.oldPrice)prices.append(make('del','home-promo-old-price',o.oldPrice));
-        if(o.price)prices.append(make('strong','home-promo-price',o.price));
-        if(o.oldPrice||o.price)body.append(prices);
-        const cta=make('a','home-promo-cta',o.cta||'Chiedi informazioni');
-        const phone=String(SETTINGS.whatsapp||'393270649626').replace(/[^0-9]/g,'');
-        cta.href=o.link||('https://wa.me/'+phone+'?text='+encodeURIComponent('Buongiorno, vorrei informazioni sulla promozione '+(o.title||'')+'. Grazie.'));
-        cta.target='_blank';cta.rel='noopener noreferrer';body.append(cta);card.append(body);promoGrid.append(card);
-      });
-      promoInner.append(promoGrid);
-    }else if(SETTINGS.offerImage){
-      const hero=make('div','hero offer-empty');
-      const img=make('img','hero-photo');setImage(img,SETTINGS.offerImage);img.alt='Promozione del mese';hero.append(img);
-      promoInner.append(hero);
-    }else{
-      promoInner.append(make('div','home-empty','La promozione del mese sarà disponibile a breve.'));
-    }
-    promo.append(promoInner);shell.append(promo);
-
-    const boxes=(Array.isArray(SETTINGS.boxes)?SETTINGS.boxes:[])
-      .filter(b=>b&&b.visible!==false&&b.image)
-      .sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
-    const boxSection=make('section','home-section boxes-section');
-    const boxInner=make('div','container');boxInner.append(make('h2','home-section-title','LE NOSTRE BOX'));
-    const boxGrid=make('div','home-box-grid');
-    for(let slot=0;slot<4;slot++){
-      const box=boxes[slot];
-      if(box){
-        const href=String(box.link||'').trim();
-        const a=make('a','home-box-card');
-        a.href=(href.startsWith('https://')||href.startsWith('http://')||href.startsWith('mailto:')||href.startsWith('tel:'))?href:(href.startsWith('#')?href:(href?'#'+encodeURIComponent(href):'#home'));
-        if(href.startsWith('https://')||href.startsWith('http://')){a.target='_blank';a.rel='noopener noreferrer';}
-        const img=make('img');setImage(img,box.image);img.alt=box.title||'Box Le Bontà Italiane';
-        a.append(img);if(box.title)a.append(make('span','home-box-title',box.title));boxGrid.append(a);
+    const promos=(Array.isArray(SETTINGS.homePromotions)?SETTINGS.homePromotions:[])
+      .filter(p=>p&&p.image&&p.visible!==false)
+      .sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0)).slice(0,3);
+    const section=make('section','home-section boxes-section');
+    const inner=make('div','container');
+    inner.append(make('h2','home-section-title','LE NOSTRE OFFERTE'));
+    const grid=make('div','home-box-grid home-promo-boxes');
+    const defaults=[
+      {title:'PASTA',kind:'pasta'},
+      {title:'PASTA',kind:'pasta'},
+      {title:'CARTA ROTOLI',kind:'paper'}
+    ];
+    defaults.forEach((item,index)=>{
+      const promo=promos[index];
+      const button=make('button','home-promo-tile');
+      button.type='button';
+      button.setAttribute('aria-label','Apri locandina '+item.title);
+      const symbol=make('span','home-promo-symbol');
+      symbol.setAttribute('aria-hidden','true');
+      symbol.innerHTML=item.kind==='paper'
+        ? '<svg viewBox="0 0 64 64" fill="none"><path d="M17 13h25a6 6 0 0 1 6 6v31H23a6 6 0 0 1-6-6V13Z" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="M17 20h25a6 6 0 0 1 6 6M24 13v31a6 6 0 0 0 6 6" stroke="currentColor" stroke-width="2.8"/><path d="M30 29h10M30 36h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'
+        : '<svg viewBox="0 0 64 64" fill="none"><path d="M15 14c-6 10-6 26 0 36M25 12c-6 12-6 28 0 40M35 12c-6 12-6 28 0 40M45 14c-6 10-6 26 0 36" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M12 32h40" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".55"/></svg>';
+      const label=make('span','home-promo-label',item.title);
+      button.append(symbol,label);
+      if(promo){
+        button.addEventListener('click',()=>openPromotion(promo.image,item.title));
       }else{
-        const placeholder=make('div','home-box-card home-box-placeholder');
-        placeholder.setAttribute('role','img');placeholder.setAttribute('aria-label','Spazio immagine box '+(slot+1));
-        placeholder.append(make('span','home-box-placeholder-mark','＋'));
-        boxGrid.append(placeholder);
+        button.disabled=true;
+        button.setAttribute('aria-label',item.title+' - locandina non disponibile');
       }
-    }
-    boxInner.append(boxGrid);boxSection.append(boxInner);shell.append(boxSection);
-
-    root.append(shell);
+      grid.append(button);
+    });
+    inner.append(grid);section.append(inner);shell.append(section);root.append(shell);
+  }
+  function openPromotion(image,title){
+    const overlay=make('div','promotion-lightbox');
+    overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+    overlay.setAttribute('aria-label','Locandina '+title);
+    const close=make('button','promotion-lightbox-close','×');
+    close.type='button';close.setAttribute('aria-label','Chiudi locandina');
+    const photo=make('img','promotion-lightbox-image');
+    photo.src=image;photo.alt='Locandina promozionale '+title;
+    photo.addEventListener('click',ev=>ev.stopPropagation());
+    const dismiss=()=>{overlay.remove();document.body.classList.remove('promotion-open');document.removeEventListener('keydown',onKey);};
+    const onKey=ev=>{if(ev.key==='Escape'){dismiss();}};
+    close.addEventListener('click',dismiss);
+    overlay.addEventListener('click',dismiss);
+    overlay.append(photo,close);
+    document.body.append(overlay);document.body.classList.add('promotion-open');
+    document.addEventListener('keydown',onKey);
+    close.focus();
   }
   function cardFor(p){
     const card=make('article','product-card');const photo=make('div','product-photo');
