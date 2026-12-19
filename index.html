@@ -325,7 +325,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
         if(o.price)prices.append(make('strong','home-promo-price',o.price));
         if(o.oldPrice||o.price)body.append(prices);
         const cta=make('a','home-promo-cta',o.cta||'Chiedi informazioni');
-        const phone=String(SETTINGS.whatsapp||'393270649626').replace(/\\D/g,'');
+        const phone=String(SETTINGS.whatsapp||'393270649626').replace(/[^0-9]/g,'');
         cta.href=o.link||('https://wa.me/'+phone+'?text='+encodeURIComponent('Buongiorno, vorrei informazioni sulla promozione '+(o.title||'')+'. Grazie.'));
         cta.target='_blank';cta.rel='noopener noreferrer';body.append(cta);card.append(body);promoGrid.append(card);
       });
