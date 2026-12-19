@@ -69,12 +69,14 @@ button,.menu-select,.field input,.field select{min-height:46px}
 .analytics-note{font-size:12px;color:#758176;line-height:1.5;margin-top:12px}
 @media(max-width:600px){.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.analytics-stat{padding:12px}.analytics-stat strong{font-size:22px}.analytics-columns{grid-template-columns:1fr}.analytics-chart{gap:3px;padding-left:2px;padding-right:2px}}
 
+
+.box-admin-card .actions{justify-content:flex-end;flex-wrap:wrap}.box-admin-card .actions button{font-size:12px;padding:8px 11px}.box-admin-card .danger{background:#fff0ef;color:#9c3434}@media(max-width:760px){.box-admin-card{align-items:flex-start;flex-wrap:wrap}.box-admin-card .actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.box-admin-card .actions button{min-width:0;padding:8px 5px;font-size:11px}}
 </style>
 </head>
 <body>
 <header class="top">
  <a class="brand" href="/" aria-label="Torna alla home Le Bontà Italiane"><span class="brand-mark">✦</span><span>Le Bontà Italiane<small>GESTIONALE</small></span></a>
- <div class="top-right"><a class="home-link" href="/">← Torna al sito</a><select class="menu-select" id="quickMenu" aria-label="Menu gestionale"><option value="">☰ Menu gestionale</option><option value="categories">Categorie</option><option value="products">Prodotti</option><option value="offers">Offerte</option><option value="media">Immagini</option><option value="settings">Impostazioni</option><option value="users">Utenti</option><option value="analytics">Statistiche sito</option></select></div>
+ <div class="top-right"><a class="home-link" href="/">← Torna al sito</a><select class="menu-select" id="quickMenu" aria-label="Menu gestionale"><option value="">☰ Menu gestionale</option><option value="categories">Categorie</option><option value="products">Prodotti</option><option value="offers">Offerte</option><option value="boxes">Box</option><option value="media">Immagini</option><option value="settings">Impostazioni</option><option value="users">Utenti</option><option value="analytics">Statistiche sito</option></select></div>
 </header>
 <main class="wrap">
  <section id="login" class="panel" style="max-width:440px;margin:50px auto">
@@ -90,6 +92,7 @@ button,.menu-select,.field input,.field select{min-height:46px}
    <article class="tile"><span class="tile-icon">▦</span><h2>Categorie</h2><p id="categoryCount">Gestisci categorie e sottocategorie</p><button data-open="categories">Visualizza categorie</button></article>
    <article class="tile"><span class="tile-icon">▣</span><h2>Prodotti</h2><p id="productCount">Gestisci schede, descrizioni e prezzi</p><button data-open="products">Visualizza prodotti</button></article>
    <article class="tile"><span class="tile-icon">％</span><h2>Offerte</h2><p>Prepara le promozioni da mostrare sul sito</p><button data-open="offers">Visualizza offerte</button></article>
+   <article class="tile"><span class="tile-icon">▣</span><h2>Box</h2><p>Gestisci fotografie, collegamenti, ordine e visibilità delle box in Home</p><button data-open="boxes">Visualizza box</button></article>
    <article class="tile"><span class="tile-icon">▧</span><h2>Immagini</h2><p>Controlla le immagini associate ai prodotti</p><button data-open="media">Visualizza immagini</button></article>
    <article class="tile"><span class="tile-icon">⚙</span><h2>Impostazioni</h2><p>Modifica testi e informazioni del sito</p><button data-open="settings">Visualizza impostazioni</button></article>
    <article class="tile"><span class="tile-icon">♙</span><h2>Utenti</h2><p>Consulta gli accessi amministrativi</p><button data-open="users">Visualizza utenti</button></article>
@@ -156,8 +159,8 @@ async function loadData(){
 }
 function openView(view){
  currentView=view;if(view==='categories'||view==='products')contentFilter=contentFilter||'published';$('dashboard').classList.add('hidden');$('publishInfo').classList.add('hidden');$('workspace').classList.remove('hidden');
- const names={categories:'Categorie e sottocategorie',products:'Prodotti',offers:'Offerte',media:'Immagini prodotti',settings:'Impostazioni del sito',users:'Utenti autorizzati',analytics:'Statistiche sito web'};
- $('viewTitle').textContent=names[view]||'Gestione';$('addBtn').classList.toggle('hidden',!['categories','products','offers'].includes(view));
+ const names={categories:'Categorie e sottocategorie',products:'Prodotti',offers:'Offerte',boxes:'Le nostre box',media:'Immagini prodotti',settings:'Impostazioni del sito',users:'Utenti autorizzati',analytics:'Statistiche sito web'};
+ $('viewTitle').textContent=names[view]||'Gestione';$('addBtn').classList.toggle('hidden',!['categories','products','offers','boxes'].includes(view));
  $('viewTools').innerHTML=view==='products'?'<input class="search" id="searchBox" placeholder="Cerca un prodotto…">':view==='categories'?'<div class="drag-hint">Le categorie principali sul sito sono sempre in ordine alfabetico. Le sottocategorie mantengono il loro ordine.</div><input class="search" id="searchBox" placeholder="Cerca una categoria…" style="margin-top:10px">':'';
  if(view==='products'||view==='categories'){
   $('viewTools').innerHTML+='<div class="actions" style="margin-top:10px"><button type="button" id="showPublished" class="'+(contentFilter==='published'?'':'secondary')+'">Pubblicati</button><button type="button" id="showDrafts" class="'+(contentFilter==='draft'?'':'secondary')+'">Bozze</button></div>';
@@ -167,7 +170,7 @@ function openView(view){
  if(view==='users'){$('addBtn').classList.add('hidden');$('viewList').innerHTML=ADMINS.map(e=>'<div class="user-row">'+esc(e)+'<small>Amministratore autorizzato</small></div>').join('');return;}
  if(view==='analytics'){$('addBtn').classList.add('hidden');renderAnalytics();return;}
  if(view==='settings'){$('addBtn').classList.add('hidden');$('viewList').innerHTML=settingsForm();return;}
- if(view==='categories')renderCategories();if(view==='products')renderProducts();if(view==='offers')renderOffers();if(view==='media')renderMedia();
+ if(view==='categories')renderCategories();if(view==='products')renderProducts();if(view==='offers')renderOffers();if(view==='boxes')renderBoxes();if(view==='media')renderMedia();
  const search=$('searchBox');if(search)search.addEventListener('input',()=>{if(view==='products')renderProducts(search.value);else renderCategories(search.value)});
 }
 
@@ -258,6 +261,28 @@ function renderOffers(){
  document.querySelectorAll('[data-offer-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Eliminare questa scheda promozione?'))return;catalog.settings.offers.splice(+b.dataset.offerDel,1);try{await persistCatalog();openView('offers')}catch(e){alert(e.message)}});
 }
 
+function renderBoxes(){
+ catalog.settings.boxes=Array.isArray(catalog.settings.boxes)?catalog.settings.boxes:[];
+ const boxes=catalog.settings.boxes;
+ $('viewTools').innerHTML='<div class="drag-hint">Le box visibili compaiono nella homepage. Puoi cambiare ordine, foto, destinazione e visibilità senza modificare il sito.</div>';
+ $('viewList').innerHTML=boxes.map((b,i)=>'<div class="item box-admin-card"><div class="item-photo">'+(b.image?'<img src="'+esc(imageFor(b.image))+'" alt="">':'▣')+'</div><div class="item-main"><strong>'+esc(b.title||'Box senza nome')+'</strong><small>Ordine: '+esc(b.sortOrder??i+1)+' · '+(b.visible===false?'Nascosta':'Visibile')+'</small></div><div class="actions"><button type="button" class="secondary" data-box-edit="'+i+'">Modifica</button><button type="button" class="secondary" data-box-toggle="'+i+'">'+(b.visible===false?'Mostra':'Nascondi')+'</button><button type="button" class="danger" data-box-del="'+i+'">Elimina</button></div></div>').join('')||'<div class="empty">Nessuna box inserita. Premi “Aggiungi” per pubblicare la prima box.</div>';
+ document.querySelectorAll('[data-box-edit]').forEach(b=>b.onclick=()=>editBox(+b.dataset.boxEdit));
+ document.querySelectorAll('[data-box-toggle]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.boxToggle;boxes[i].visible=boxes[i].visible===false;try{await persistCatalog();renderBoxes()}catch(e){alert(e.message)}});
+ document.querySelectorAll('[data-box-del]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.boxDel;if(!confirm('Eliminare questa box dalla homepage?'))return;boxes.splice(i,1);try{await persistCatalog();renderBoxes()}catch(e){alert(e.message)}});
+}
+function editBox(i){
+ catalog.settings.boxes=Array.isArray(catalog.settings.boxes)?catalog.settings.boxes:[];
+ const boxes=catalog.settings.boxes,old=boxes[i]||{title:'',image:'',link:'',visible:true,sortOrder:boxes.length+1};
+ modal(i<0?'Aggiungi una box':'Modifica box','<div class="form-grid"><div class="field full"><label>Nome della box</label><input id="bTitle" value="'+esc(old.title||'')+'" placeholder="Es. Box degustazione"></div>'+imagePickerMarkup('bImage','bImageFile',old.image||'')+'<div class="field full"><label>Collegamento della box</label><input id="bLink" value="'+esc(old.link||'')+'" placeholder="Es. #categoria oppure https://..."><small class="muted">Puoi collegare la box a una categoria del catalogo o a una pagina di ordine.</small></div><div class="field"><label>Ordine di visualizzazione</label><input id="bOrder" type="number" min="1" value="'+esc(old.sortOrder??boxes.length+1)+'"></div><div class="field"><label>Visibilità in homepage</label><select id="bVisible"><option value="true" '+(old.visible!==false?'selected':'')+'>Visibile</option><option value="false" '+(old.visible===false?'selected':'')+'>Nascosta</option></select></div><div class="field full"><div class="offer-stage" id="boxPreview">'+(old.image?'<img src="'+esc(imageFor(old.image))+'" alt="Anteprima box">':'<span class="muted">Anteprima della box</span>')+'</div></div></div>',async()=>{
+  const title=$('bTitle').value.trim();if(!title)return alert('Inserisci il nome della box.'),false;
+  const image=await resolveImage('bImageFile','bImage','home-boxes');if(!image&&!old.image)return alert('Carica una fotografia o inserisci un URL.'),false;
+  const box={title,image:image||old.image,link:$('bLink').value.trim(),visible:$('bVisible').value==='true',sortOrder:Number($('bOrder').value)||boxes.length+1};
+  if(i<0)boxes.push(box);else boxes[i]=box;
+  await persistCatalog();openView('boxes');return true;
+ });
+ const preview=()=>{const file=$('bImageFile')?.files?.[0],url=$('bImage')?.value?.trim(),stage=$('boxPreview');if(file){const rd=new FileReader();rd.onload=()=>stage.innerHTML='<img src="'+rd.result+'" alt="Anteprima box">';rd.readAsDataURL(file)}else if(url)stage.innerHTML='<img src="'+esc(url)+'" alt="Anteprima box">';};
+ $('bImageFile').onchange=preview;$('bImage').oninput=preview;
+}
 function renderMedia(){
  const rows=allProducts().filter(p=>p.image);
  $('viewList').innerHTML=rows.map(p=>'<div class="item"><div class="item-photo">'+(p.image?'<img src="'+esc(imageFor(p.image))+'" onerror="this.style.display=\'none\'">':'▣')+'</div><div class="item-main"><strong>'+esc(p.name)+'</strong><small>'+esc(p.image)+'</small></div><button class="secondary" data-media-view="'+esc(p.id)+'">Visualizza</button></div>').join('')||'<div class="empty">Nessuna immagine associata.</div>';
@@ -344,7 +369,7 @@ async function checkSession(){try{const {data:{session},error}=await db.auth.get
 $('quickMenu').onchange=e=>{if(e.target.value){openView(e.target.value);if(e.target.value==='settings')bindSettings();e.target.value='';}};
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openView(b.dataset.open);if(b.dataset.open==='settings')bindSettings();});
 $('backBtn').onclick=()=>{$('workspace').classList.add('hidden');$('dashboard').classList.remove('hidden');$('publishInfo').classList.remove('hidden');};
-$('addBtn').onclick=()=>{if(currentView==='categories')editCategory('');if(currentView==='products')editProduct('');if(currentView==='offers')editOffer(-1);};
+$('addBtn').onclick=()=>{if(currentView==='categories')editCategory('');if(currentView==='products')editProduct('');if(currentView==='offers')editOffer(-1);if(currentView==='boxes')editBox(-1);};
 $('draftBtn').onclick=$('draftBtn2').onclick=saveDraft;
 $('publishBtn').onclick=$('publishBtn2').onclick=saveDraft;
 checkSession();
