@@ -346,6 +346,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .promotion-lightbox-image{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .promotion-lightbox-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:1;display:grid;place-items:center;width:48px;height:48px;border:1px solid rgba(255,255,255,.7);border-radius:50%;background:rgba(35,25,20,.78);color:#fff;font:300 38px/1 var(--sans);cursor:pointer}
 @media(max-width:760px){.home-promo-boxes{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}.home-promo-tile{min-height:132px;padding:10px 5px;gap:8px;border-radius:13px}.home-promo-tile-image{height:82px}.home-promo-symbol{width:42px;height:42px}.home-promo-label{font-size:11px;letter-spacing:0}.home-offer-flyer{margin-bottom:16px;padding:4px;border-radius:13px}.home-offer-flyer-image{border-radius:8px}.promotion-lightbox{padding:10px}.promotion-lightbox-close{width:42px;height:42px;font-size:34px}}
+
+/* MENU: icona hamburger verticale, compatta e centrata rispetto alla scritta */
+.menu-toggle{display:grid!important;grid-template-columns:16px auto!important;grid-template-rows:repeat(3,2px)!important;column-gap:9px!important;row-gap:3px!important;align-content:center!important;align-items:center!important;justify-content:center!important;padding:0 10px!important;min-width:0!important;height:48px!important}
+.menu-toggle i{grid-column:1!important;width:16px!important;height:2px!important;min-width:16px!important;flex:none!important;margin:0!important;align-self:center!important}
+.menu-toggle i:nth-of-type(1){grid-row:1!important}
+.menu-toggle i:nth-of-type(2){grid-row:2!important}
+.menu-toggle i:nth-of-type(3){grid-row:3!important}
+.menu-toggle span{grid-column:2!important;grid-row:1/4!important;align-self:center!important;font-size:16px!important;line-height:1!important;font-weight:800!important;white-space:nowrap!important}
+@media(max-width:570px){.menu-toggle{height:46px!important;column-gap:8px!important;grid-template-columns:15px auto!important}.menu-toggle i{width:15px!important;min-width:15px!important}.menu-toggle span{font-size:16px!important}}
 </style>
 </head>
 <body>
@@ -412,7 +421,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     const shell=make('div','home-page');
     const section=make('section','home-section boxes-section');
     const inner=make('div','container');
-    inner.append(make('h2','home-section-title','LE NOSTRE OFFERTE'));
     inner.append(make('h3','home-section-title home-promo-heading','PROMO DEL MESE'));
     if(SETTINGS.offerImage){
       const flyer=make('div','home-offer-flyer');
