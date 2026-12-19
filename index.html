@@ -413,58 +413,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     const section=make('section','home-section boxes-section');
     const inner=make('div','container');
     inner.append(make('h2','home-section-title','LE NOSTRE OFFERTE'));
-
-    // Locandina principale del mese: immagine già gestita nelle impostazioni del sito.
+    inner.append(make('h3','home-section-title home-promo-heading','PROMO DEL MESE'));
     if(SETTINGS.offerImage){
       const flyer=make('div','home-offer-flyer');
       const photo=make('img','home-offer-flyer-image');
       setImage(photo,SETTINGS.offerImage);
       photo.alt=SETTINGS.offerTitle||'Promozione del mese';
-      flyer.append(photo);
-      inner.append(flyer);
+      flyer.append(photo);inner.append(flyer);
     }
-
-    // Le immagini esterne e i nomi arrivano dalle Box del gestionale;
-    // le locandine a schermo intero arrivano dalle Promozioni.
+    inner.append(make('h3','home-section-title home-box-heading','LE NOSTRE BOX'));
     const boxes=(Array.isArray(SETTINGS.boxes)?SETTINGS.boxes:[])
       .filter(b=>b&&b.visible!==false)
       .sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0)).slice(0,3);
-    const promos=(Array.isArray(SETTINGS.homePromotions)?SETTINGS.homePromotions:[])
-      .filter(p=>p&&p.visible!==false)
-      .sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
-    const defaults=[
-      {title:'PASTA',kind:'pasta'},
-      {title:'PASTA',kind:'pasta'},
-      {title:'CARTA ROTOLI',kind:'paper'}
-    ];
     const grid=make('div','home-box-grid home-promo-boxes');
-    defaults.forEach((fallback,index)=>{
-      const box=boxes[index]||{};
-      const promo=promos[index]||{};
-      const title=String(box.title||promo.title||fallback.title);
+    boxes.forEach(box=>{
+      if(!box.image)return;
+      const title=String(box.title||'Box');
       const button=make('button','home-promo-tile');
       button.type='button';
-      button.setAttribute('aria-label','Apri offerta '+title);
-      if(box.image){
-        const thumb=make('img','home-promo-tile-image');
-        setImage(thumb,box.image);
-        thumb.alt=title;
-        button.append(thumb);
-      }else{
-        const symbol=make('span','home-promo-symbol');
-        symbol.setAttribute('aria-hidden','true');
-        symbol.innerHTML=fallback.kind==='paper'
-          ? '<svg viewBox="0 0 64 64" fill="none"><path d="M17 13h25a6 6 0 0 1 6 6v31H23a6 6 0 0 1-6-6V13Z" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="M17 20h25a6 6 0 0 1 6 6M24 13v31a6 6 0 0 0 6 6" stroke="currentColor" stroke-width="2.8"/><path d="M30 29h10M30 36h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'
-          : '<svg viewBox="0 0 64 64" fill="none"><path d="M15 14c-6 10-6 26 0 36M25 12c-6 12-6 28 0 40M35 12c-6 12-6 28 0 40M45 14c-6 10-6 26 0 36" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M12 32h40" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".55"/></svg>';
-        button.append(symbol);
-      }
-      button.append(make('span','home-promo-label',title));
-      if(promo.image){
-        button.addEventListener('click',()=>openPromotion(promo.image,title));
-      }else{
-        button.disabled=true;
-        button.setAttribute('aria-label',title+' - locandina non disponibile');
-      }
+      button.setAttribute('aria-label','Apri '+title);
+      const photo=make('img','home-promo-tile-image');
+      setImage(photo,box.image);photo.alt=title;button.append(photo);
+      button.addEventListener('click',()=>openPromotion(box.image,title));
       grid.append(button);
     });
     inner.append(grid);
