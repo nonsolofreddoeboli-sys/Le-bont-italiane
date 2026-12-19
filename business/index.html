@@ -291,14 +291,28 @@ function renderMedia(){
 function showPreview(title,name,detail,image=''){const src=imageFor(image);$('modalRoot').innerHTML='<div class="modal-back" id="modalBack"><div class="modal"><div class="eyebrow">'+esc(title)+'</div><h2>'+esc(name)+'</h2>'+(src?'<img src="'+esc(src)+'" alt="'+esc(name)+'" style="width:100%;max-height:260px;object-fit:contain;background:#f6f8f5;border-radius:12px;margin:5px 0 12px">':'')+'<div class="preview"><p style="white-space:pre-line;margin:0">'+esc(detail)+'</p></div><div class="modal-actions"><button id="closeModal" class="secondary">Chiudi</button></div></div></div>';$('closeModal').onclick=closeModal;}
 function closeModal(){$('modalRoot').innerHTML='';}
 function modal(title,body,onSave){$('modalRoot').innerHTML='<div class="modal-back"><div class="modal"><h2>'+title+'</h2>'+body+'<div class="modal-actions"><button class="secondary" id="cancelModal">Annulla</button><button id="saveModal">Salva modifiche</button></div></div></div>';$('cancelModal').onclick=closeModal;$('saveModal').onclick=async()=>{const b=$('saveModal');b.disabled=true;try{if(await onSave())closeModal();}catch(e){alert('Impossibile caricare o salvare la foto: '+e.message);}finally{if($('saveModal'))$('saveModal').disabled=false;}};}
+async function optimizeUploadedImage(file){
+ try{
+  if(!window.createImageBitmap)return file;
+  const bitmap=await createImageBitmap(file),maxSide=1800,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d');if(!ctx){bitmap.close?.();return file;}
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.84));
+  if(!blob)return file;
+  const base=(file.name||'immagine').replace(/\.[^.]+$/,'')||'immagine';
+  return new File([blob],base+'.webp',{type:'image/webp',lastModified:Date.now()});
+ }catch(e){return file;}
+}
 async function resolveImage(fileId,urlId,prefix){
  const file=$(fileId)?.files?.[0];const typedUrl=$(urlId)?.value.trim()||'';
  if(file){
   if(!file.type.startsWith('image/'))throw new Error('Seleziona un file immagine.');
   if(file.size>10*1024*1024)throw new Error('La foto supera il limite di 10 MB.');
-  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  const optimized=await optimizeUploadedImage(file);
+  const ext=optimized.type==='image/webp'?'webp':((optimized.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg');
   const path=prefix+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,9)+'.'+ext;
-  const {error}=await db.storage.from('catalog-assets').upload(path,file,{upsert:true,contentType:file.type});
+  const {error}=await db.storage.from('catalog-assets').upload(path,optimized,{upsert:true,contentType:optimized.type||file.type});
   if(error)throw error;
   return db.storage.from('catalog-assets').getPublicUrl(path).data.publicUrl;
  }
