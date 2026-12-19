@@ -314,8 +314,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     boxes.forEach(box=>{
       const href=String(box.link||'').trim();
       const a=make('a','home-box-card');
-      a.href=/^(https?:\\/\\/|mailto:|tel:)/i.test(href)?href:(href.startsWith('#')?href:(href?'#'+encodeURIComponent(href):'#home'));
-      if(/^https?:\\/\\//i.test(href)){a.target='_blank';a.rel='noopener noreferrer';}
+      a.href=(href.startsWith('https://')||href.startsWith('http://')||href.startsWith('mailto:')||href.startsWith('tel:'))?href:(href.startsWith('#')?href:(href?'#'+encodeURIComponent(href):'#home'));
+      if(href.startsWith('https://')||href.startsWith('http://')){a.target='_blank';a.rel='noopener noreferrer';}
       const img=make('img');setImage(img,box.image);img.alt=box.title||'Box Le Bontà Italiane';
       a.append(img);if(box.title)a.append(make('span','home-box-title',box.title));boxGrid.append(a);
     });
