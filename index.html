@@ -391,6 +391,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* Le schede prodotto non sono interattive: resta attivo soltanto il pulsante WhatsApp. */
 .product-card{cursor:default!important}.product-card:focus{outline:none!important}
+
+/* Aggiornamento rapido: menu solo testo, catalogo pulito e mobile leggibile */
+.menu-toggle{width:auto!important;min-width:0!important;height:48px!important;padding:0 2px!important;border:0!important;border-radius:0!important;box-shadow:none!important;gap:0!important;background:transparent!important}
+.menu-toggle i{display:none!important}
+.menu-toggle span{font-size:17px!important;font-weight:800!important;letter-spacing:.07em!important;color:var(--espresso)!important}
+.product-details,.product-body p,.product-body .blend-note{display:none!important}
+.product-body{gap:10px!important}
+.product-price{margin:8px 0 14px!important;font-size:17px!important;font-weight:700!important;color:var(--espresso)!important}
+.natal-greeting-title{margin:12px 24px 6px!important;color:var(--espresso)!important;font:600 30px/1.2 var(--serif)!important;text-align:center!important}
+.natal-greeting-copy{margin:0 24px 24px!important;color:var(--espresso)!important;font:15px/1.55 var(--sans)!important;text-align:center!important}
+@media(max-width:570px){.menu-toggle{min-width:0!important;padding:0!important}.menu-toggle span{font-size:16px!important}.product-body h3{min-height:0!important}}
 </style>
 </head>
 <body>
@@ -445,7 +456,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   function linkForProduct(p){
     const name=String(p.name||'questo prodotto').trim();
     const format=String(p.format||'').trim();
-    const message='Buongiorno, vorrei informazioni su '+name+(format?' ('+format+')':'')+'. È disponibile?';
+    const message='Ciao, vorrei maggiori informazioni su '+name+'.';
     return 'https://wa.me/'+whatsappNumber()+'?text='+encodeURIComponent(message);
   }
   function setImage(img,key) {img.src=photoURL(key);img.loading='lazy';img.decoding='async';}
@@ -640,7 +651,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   }
   function scheduleNatalPopup(){
     const config=SETTINGS.natalPopup||{};
-    if(config.enabled!==true||!config.image)return;
+    if(config.enabled===false)return;
     const now=Date.now(),start=config.startAt?new Date(config.startAt).getTime():0,end=config.endAt?new Date(config.endAt).getTime():Infinity;
     if((start&&now<start)||(end&&now>end))return;
     const interval=Math.max(1,Number(config.intervalMinutes)||30)*60000;
@@ -652,11 +663,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
       const layer=make('div','natal-overlay'),dialog=make('div','natal-dialog'),close=make('button','natal-close','×');
       dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Comunicazione speciale');
       close.type='button';close.setAttribute('aria-label','Chiudi');
-      const img=make('img');img.src=photoURL(config.image);img.alt='Comunicazione speciale Le Bontà Italiane';
+      const img=config.image?make('img'):null;if(img){img.src=photoURL(config.image);img.alt='Auguri di Natale Le Bontà Italiane';}else{const title=make('h2','natal-greeting-title','Buon Natale!');const copy=make('p','natal-greeting-copy','Le Bontà Italiane vi augura feste serene e piene di bontà. Grazie per averci scelto.');dialog.append(title,copy);}
       const dismiss=()=>{layer.remove();document.removeEventListener('keydown',onKey);};
       const onKey=e=>{if(e.key==='Escape')dismiss();};
       close.addEventListener('click',dismiss);layer.addEventListener('click',e=>{if(e.target===layer)dismiss();});
-      dialog.append(img,close);layer.append(dialog);document.body.append(layer);
+      if(img)dialog.append(img);dialog.append(close);layer.append(dialog);document.body.append(layer);
       try{localStorage.setItem('lbi_natal_popup_last_shown',String(current));}catch(_){}
       document.addEventListener('keydown',onKey);close.focus();
     },Math.max(0,Number(config.delaySeconds)||5)*1000);
