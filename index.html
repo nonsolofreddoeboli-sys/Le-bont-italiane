@@ -36,8 +36,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .brand{width:319px;max-width:calc(100% - 90px);display:block}
 .brand img{height:auto;width:100%;object-fit:contain;mix-blend-mode:multiply}
 .menu-toggle{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:11px;flex:0 0 auto;min-width:0;width:auto;height:54px;padding:0 2px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--espresso);transition:transform .18s ease}
-.menu-toggle:hover{background:transparent;transform:translateY(-1px)}.menu-toggle i{display:block!important;width:25px;height:2.5px;flex:0 0 25px;background:var(--espresso);border-radius:2px}
-.menu-toggle span{font:800 15px/1 var(--sans);letter-spacing:.055em;color:var(--espresso);text-transform:uppercase;text-shadow:0 1px 0 rgba(255,255,255,.9),0 2px 2px rgba(48,27,19,.22)}
+.menu-toggle:hover{background:transparent;transform:translateY(-1px)}.menu-toggle i{display:none!important}
+.menu-toggle span{font:800 17px/1 var(--sans);letter-spacing:.07em;color:var(--espresso);text-transform:uppercase;text-shadow:0 1px 0 rgba(255,255,255,.9),0 2px 3px rgba(48,27,19,.2)}
 /* HOME — SOLO L'OFFERTA, SENZA FOTO O ALTRE SEZIONI */
 .home{min-height:0;padding:43px 0 52px}
 .hero-wrap{width:100%;padding:0}
@@ -426,12 +426,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   const make = (tag, cl, tx) => { const el = document.createElement(tag); if (cl) el.className = cl; if (tx !== undefined) el.textContent = tx; return el; };
   const whatsappNumber=()=>String(SETTINGS.whatsapp||'393270649626').replace(/\D/g,'');
   function genericWhatsAppUrl(){
-    const message='Ciao! Vorrei informazioni sui prodotti e sulle offerte disponibili. Grazie.';
+    const message='Ciao! Vorrei maggiori informazioni. Grazie.';
     return 'https://wa.me/'+whatsappNumber()+'?text='+encodeURIComponent(message);
   }
   function productPrice(p){
     const sale=String(p.salePrice??'').trim(),regular=String(p.price??'').trim(),chosen=sale||regular;
-    if(!chosen)return {label:'Prezzo su richiesta',regular:''};
+    if(!chosen)return {label:'',regular:''};
     const numeric=chosen.replace(/[^0-9,.-]/g,'').replace(',','.'),n=Number(numeric);
     const label=Number.isFinite(n)&&numeric!==''?new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n):chosen;
     const old=regular.replace(/[^0-9,.-]/g,'').replace(',','.'),oldN=Number(old);
@@ -495,6 +495,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     });
     inner.append(grid);
     section.append(inner);shell.append(section);root.append(shell);
+    if(SETTINGS.offerImage&&!sessionStorage.getItem('lbi-promo-popup-seen')){sessionStorage.setItem('lbi-promo-popup-seen','1');setTimeout(()=>openPromotion(SETTINGS.offerImage,SETTINGS.offerTitle||'Promo del mese'),700);}
   }
   function openPromotion(image,title){
     const overlay=make('div','promotion-lightbox');
