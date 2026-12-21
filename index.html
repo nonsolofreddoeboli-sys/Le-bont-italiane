@@ -442,6 +442,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   function linkForProduct(p){
     const price=productPrice(p),lines=['Ciao Le Bontà Italiane! 👋','','Ho visitato il vostro sito e sono interessato a questo prodotto:','','📦 Prodotto: '+p.name];
     if(p.format)lines.push('⚖️ Formato: '+p.format);
+    const variants=Object.entries(p.formatPrices||{}).filter(([k,v])=>String(k||'').trim()&&String(v||'').trim()).map(([k,v])=>k+': '+v);
+    if(variants.length)lines.push('⚖️ Prezzi per formato: '+variants.join(' · '));
     lines.push('💰 Prezzo: '+price.label,'','Vorrei ricevere maggiori informazioni sulla disponibilità e sulle modalità di acquisto.','','🔗 '+productUrl(p),'','Grazie!');
     return 'https://wa.me/'+whatsappNumber()+'?text='+encodeURIComponent(lines.join('\\n'));
   }
@@ -524,7 +526,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     for(const [label,value] of [[p.formatLabel||(p.category==='pellet'?'Peso':(p.category?.startsWith('macchine-')?'Tipologia':'Formato')),p.format],[p.compatibilityLabel||'Compatibilità',p.compatibility],['Ingredienti',p.ingredients],['Allergeni',p.allergens],['Provenienza',p.origin],['Conservazione',p.storage]]){
       if(!String(value||'').trim())continue;
       const row=make('div','product-detail');row.append(make('span','detail-key',label),make('span','detail-value',value));details.append(row);
-    }return details;
+    }
+    const variants=Object.entries(p.formatPrices||{}).filter(([k,v])=>String(k||'').trim()&&String(v||'').trim()).map(([k,v])=>{const raw=String(v).replace(/[^0-9,.-]/g,'').replace(',','.'),n=Number(raw);const value=Number.isFinite(n)&&raw!==''?new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n):String(v);return k+': '+value;});
+    if(variants.length){const row=make('div','product-detail');row.append(make('span','detail-key','Prezzi per formato'),make('span','detail-value',variants.join(' · ')));details.append(row);}
+    return details;
   }
   function cardFor(p){
     const card=make('article','product-card'),photo=make('div','product-photo');
@@ -606,6 +611,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
       $('footer-contact').href=genericWhatsAppUrl();$('drawer-whatsapp').href=genericWhatsAppUrl();
       menu();
       route();
+      scheduleNatalPopup();
     } catch(error) {
       console.warn('Catalogo online non aggiornato; uso i dati incorporati.',error);
     }
@@ -616,7 +622,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     $('footer-name').textContent=siteName;
     $('footer-tagline').textContent=SETTINGS.tagline || 'Qualità · Tradizione · Buon gusto';
     $('footer-contact').href=genericWhatsAppUrl();$('drawer-whatsapp').href=genericWhatsAppUrl();
-    menu();route();window.addEventListener('hashchange',route);
+    menu();route();window.addEventListener('hashchange',route);scheduleNatalPopup();
   }
   function scheduleNatalPopup(){
     const config=SETTINGS.natalPopup||{};
