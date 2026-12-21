@@ -355,6 +355,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .menu-toggle i:nth-of-type(3){grid-row:3!important}
 .menu-toggle span{grid-column:2!important;grid-row:1/4!important;align-self:center!important;font-size:16px!important;line-height:1!important;font-weight:800!important;white-space:nowrap!important}
 @media(max-width:570px){.menu-toggle{height:46px!important;column-gap:8px!important;grid-template-columns:15px auto!important}.menu-toggle i{width:15px!important;min-width:15px!important}.menu-toggle span{font-size:16px!important}}
+
+/* Prezzi dinamici, schede prodotto e contatti WhatsApp */
+.product-price{margin:0 0 12px!important;min-height:0!important;color:var(--espresso)!important;font:700 19px/1.3 var(--sans)!important}.product-detail-link{display:block;margin:0 0 10px;text-align:center;color:var(--coffee-mid);font:600 12px/1.4 var(--sans);text-decoration:underline;text-underline-offset:3px}.product-page{padding:30px 0 70px}.product-back{display:inline-block;margin-bottom:22px;color:var(--coffee-mid);font:600 13px/1.4 var(--sans)}.product-detail-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(22px,5vw,60px);align-items:start}.product-detail-visual{min-height:320px;display:grid;place-items:center;padding:24px;border:1px solid var(--line);border-radius:20px;background:#fff}.product-detail-visual img{width:100%;height:auto;max-height:560px;object-fit:contain}.product-detail-info{padding:12px 0}.product-detail-info h1{margin:10px 0 16px;color:var(--espresso);font:500 clamp(29px,4vw,43px)/1.13 var(--serif)}.product-detail-description{color:var(--muted);font:15px/1.7 var(--sans)}.product-detail-price{margin:20px 0;color:var(--espresso);font:750 29px/1.2 var(--sans)}.product-detail-facts{margin:16px 0 22px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.product-detail-facts p{margin:7px 0;color:var(--coffee);font:13px/1.5 var(--sans)}.product-detail-wa{min-height:52px;font-size:13px!important}.related-title{margin:36px 0 16px;color:var(--espresso);font:500 27px/1.2 var(--serif)}.drawer-contact{display:flex;align-items:center;justify-content:center;margin:15px 0 0;padding:13px 15px;border:1px solid rgba(255,255,255,.55);border-radius:30px;color:#fff!important;font:700 13px/1.3 var(--sans);text-decoration:none!important}.menu-toggle i{transition:transform .22s ease,opacity .18s ease}.menu-toggle.is-open i:nth-of-type(1){transform:translateY(5px) rotate(45deg)}.menu-toggle.is-open i:nth-of-type(2){opacity:0}.menu-toggle.is-open i:nth-of-type(3){transform:translateY(-5px) rotate(-45deg)}@media(max-width:700px){.product-detail-layout{grid-template-columns:1fr;gap:18px}.product-detail-visual{min-height:230px;padding:14px}.product-detail-visual img{max-height:360px}.product-detail-info{padding:0 3px}.product-detail-price{font-size:26px}.related-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.related-cards{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.menu-toggle i{transition:none}}
+
+/* Popup stagionale: immagine intera, chiusura accessibile e livelli coordinati */
+body.seasonal-popup-open{overflow:hidden}.seasonal-popup{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:18px;background:rgba(25,16,12,.72);animation:seasonalFade .22s ease both}.seasonal-popup-panel{position:relative;width:min(760px,94vw);max-height:90dvh;padding:10px;border:1px solid rgba(255,255,255,.55);border-radius:18px;background:#fff;box-shadow:0 20px 70px rgba(0,0,0,.28);animation:seasonalRise .25s ease both}.seasonal-popup-image{display:block;width:100%;height:auto;max-height:calc(90dvh - 20px);object-fit:contain;border-radius:11px}.seasonal-popup-close{position:absolute;top:17px;right:17px;display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(45,28,22,.86);color:#fff;font:300 34px/1 var(--sans);cursor:pointer}.seasonal-popup-close:focus-visible{outline:3px solid var(--bronze);outline-offset:3px}@keyframes seasonalFade{from{opacity:0}to{opacity:1}}@keyframes seasonalRise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:570px){.seasonal-popup{padding:10px}.seasonal-popup-panel{width:100%;padding:6px;border-radius:13px}.seasonal-popup-image{max-height:88dvh}.seasonal-popup-close{top:12px;right:12px;width:40px;height:40px}}@media(prefers-reduced-motion:reduce){.seasonal-popup,.seasonal-popup-panel{animation:none}}
 </style>
 </head>
 <body>
@@ -391,12 +397,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   const bySlug = s => CATS.find(c => c.slug === s);
   const categoryOrder = list => {const a=[...list];if(a.length&&!a[0].parentSlug)return a.sort((x,y)=>String(x.title||'').localeCompare(String(y.title||''),'it',{sensitivity:'base'}));return a.sort((x,y)=>(Number(x.sortOrder)||0)-(Number(y.sortOrder)||0));};
   const make = (tag, cl, tx) => { const el = document.createElement(tag); if (cl) el.className = cl; if (tx !== undefined) el.textContent = tx; return el; };
-  function linkForProduct(p) {
-    const cat = bySlug(p.category);
-    const section = cat ? `${cat.parent}${cat.child ? ' / '+cat.child : ''}` : 'catalogo';
-    const phone = String(SETTINGS.whatsapp || '393270649626').replace(/\D/g,'');
-    return `https://wa.me/${phone}?text=${encodeURIComponent(`Buongiorno, vorrei informazioni su "${p.name}" (${section}). Grazie.`)}`;
-  }
+  function whatsappPhone(){return String(SETTINGS.whatsapp||'393270649626').replace(/\D/g,'');}
+  function whatsappUrl(message){return 'https://wa.me/'+whatsappPhone()+'?text='+encodeURIComponent(message);}
+  function genericWhatsAppUrl(){return whatsappUrl('Ciao Le Bontà Italiane! 👋\n\nHo visitato il vostro sito e sarei interessato a conoscere meglio i vostri prodotti.\n\nVorrei ricevere maggiori informazioni sulla disponibilità, sui prezzi e sulle modalità di acquisto.\n\nGrazie!');}
+  function productPageUrl(p){return location.origin+'/#prodotto/'+encodeURIComponent(p.id);}
+  function formatPrice(value){const raw=String(value??'').trim();if(!raw)return 'Prezzo su richiesta';const cleaned=raw.replace(/[^0-9,.-]/g,'');const normalized=cleaned.includes(',')?cleaned.replace(/\./g,'').replace(',','.'):cleaned;const amount=Number(normalized);if(!Number.isFinite(amount))return raw;return new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(amount);}
+  function productPrice(p){return p.price!==undefined&&p.price!==null&&String(p.price).trim()!==''?formatPrice(p.price):'Prezzo su richiesta';}
+  function linkForProduct(p){const lines=['Ciao Le Bontà Italiane! 👋','','Ho visitato il vostro sito e sono interessato a questo prodotto:','', '📦 Prodotto: '+String(p.name||'').trim(),p.format?'⚖️ Formato: '+String(p.format).trim():null,'💰 Prezzo: '+productPrice(p),'','Vorrei ricevere maggiori informazioni sulla disponibilità e sulle modalità di acquisto.','','🔗 '+productPageUrl(p),'','Grazie!'].filter(line=>line!==null);return whatsappUrl(lines.join('\n'));}
   function setImage(img,key) {img.src = photoURL(key); img.loading = 'lazy'; img.decoding = 'async';}
   function menu() {
     const nav=$('drawer-nav');nav.replaceChildren();
@@ -410,10 +417,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     }
     for(const [group,entries] of groups){const wrap=make('div','drawer-group');if(entries.length===1&&!entries[0].child){if(CATS.some(x=>x.parentSlug===entries[0].slug)){addNode(nav,entries[0],0);continue;}const a=make('a','drawer-direct',group);a.href='#'+encodeURIComponent(entries[0].slug);wrap.append(a);nav.append(wrap);continue;}const toggle=make('button','drawer-parent');toggle.type='button';toggle.setAttribute('aria-expanded','false');toggle.append(make('span','',group),make('span','drawer-arrow','⌄'));const inside=make('div','drawer-children');inside.hidden=true;toggle.addEventListener('click',()=>{const next=inside.hidden;inside.hidden=!next;toggle.setAttribute('aria-expanded',String(next));});wrap.append(toggle,inside);nav.append(wrap);entries.forEach(c=>addNode(inside,c,0));}
     nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+    const contact=make('a','drawer-contact','Richiedi informazioni su WhatsApp');contact.href=genericWhatsAppUrl();contact.target='_blank';contact.rel='noopener noreferrer';contact.addEventListener('click',closeMenu);nav.append(contact);
   }
   const drawer=$('site-menu'); const overlay=$('overlay');
-  function openMenu(){drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');drawer.inert=false;overlay.hidden=false;document.body.classList.add('is-locked');$('menu-open').setAttribute('aria-expanded','true');$('menu-close').focus();}
-  function closeMenu(){drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');drawer.inert=true;overlay.hidden=true;document.body.classList.remove('is-locked');$('menu-open').setAttribute('aria-expanded','false');}
+  function openMenu(){drawer.classList.add('open');$('menu-open').classList.add('is-open');drawer.setAttribute('aria-hidden','false');drawer.inert=false;overlay.hidden=false;document.body.classList.add('is-locked');$('menu-open').setAttribute('aria-expanded','true');$('menu-close').focus();}
+  function closeMenu(){drawer.classList.remove('open');$('menu-open').classList.remove('is-open');drawer.setAttribute('aria-hidden','true');drawer.inert=true;overlay.hidden=true;document.body.classList.remove('is-locked');$('menu-open').setAttribute('aria-expanded','false');}
   $('menu-open').addEventListener('click',openMenu);$('menu-close').addEventListener('click',()=>{closeMenu();$('menu-open').focus();});overlay.addEventListener('click',closeMenu);
   document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&drawer.classList.contains('open'))closeMenu()});
   function renderHome(){
@@ -466,6 +474,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     document.addEventListener('keydown',onKey);
     close.focus();
   }
+  function scheduleSeasonalPopup(){
+    if(SETTINGS.popupEnabled!==true||!SETTINGS.popupImage)return;
+    const now=new Date(),today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    if(SETTINGS.popupStart&&today<SETTINGS.popupStart)return;
+    if(SETTINGS.popupEnd&&today>SETTINGS.popupEnd)return;
+    const interval=Math.max(5,Math.min(1440,Number(SETTINGS.popupFrequencyMinutes)||30))*60000;
+    let last=0;try{last=Number(localStorage.getItem('lbi_popup_last_seen')||0)}catch(_){}
+    if(Date.now()-last<interval)return;
+    const show=()=>{
+      if(drawer.classList.contains('open')||document.querySelector('.promotion-lightbox,.seasonal-popup')){window.setTimeout(show,1000);return;}
+      const modal=make('div','seasonal-popup');modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Comunicazione stagionale Le Bontà Italiane');
+      const panel=make('div','seasonal-popup-panel'),close=make('button','seasonal-popup-close','×'),img=make('img','seasonal-popup-image');
+      close.type='button';close.setAttribute('aria-label','Chiudi popup');img.src=photoURL(SETTINGS.popupImage);img.alt='Comunicazione stagionale Le Bontà Italiane';img.loading='eager';
+      let dismissed=false;const dismiss=()=>{if(dismissed)return;dismissed=true;try{localStorage.setItem('lbi_popup_last_seen',String(Date.now()))}catch(_){}modal.remove();document.body.classList.remove('seasonal-popup-open');document.removeEventListener('keydown',onKey);};
+      const onKey=ev=>{if(ev.key==='Escape')dismiss();};
+      close.addEventListener('click',dismiss);modal.addEventListener('click',ev=>{if(ev.target===modal)dismiss()});panel.append(img,close);modal.append(panel);document.body.append(modal);document.body.classList.add('seasonal-popup-open');document.addEventListener('keydown',onKey);close.focus();
+    };
+    window.setTimeout(show,5000);
+  }
   function cardFor(p){
     const card=make('article','product-card');const photo=make('div','product-photo');
     if(p.image && (ASSETS[p.image] || /^data:image\//.test(p.image) || /^https:\/\//.test(p.image))){
@@ -473,6 +500,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     } else {photo.classList.add('photo-awaiting'); const no=make('div','photo-coming'); no.append(make('span','','Foto da inserire'));photo.append(no);}
     card.append(photo);
     const body=make('div','product-body');body.append(make('h3','',p.name));
+    body.append(make('p','product-price',productPrice(p)));
     if(p.format || p.compatibility || p.blendNote){
       const details=make('div','product-details');if((p.category||'').startsWith('cialde-') || (p.category||'').startsWith('capsule-borbone-'))details.classList.add('single-detail');
       for (const [label,value] of [[p.formatLabel || (p.category==='pellet'?'Peso':(p.category?.startsWith('macchine-') ? 'Tipologia' : 'Taglia')),p.format],[p.compatibilityLabel || 'Compatibilità',p.compatibility]]){
@@ -482,6 +510,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
       if(p.blendNote)details.append(make('p','blend-note',p.blendNote));
       body.append(details);
     } else {body.append(make('p','',p.description || 'Informazioni disponibili su richiesta.'))}
+    const detail=make('a','product-detail-link','Visualizza prodotto');detail.href='#prodotto/'+encodeURIComponent(p.id);body.append(detail);
     const a=make('a','wa-link');a.href=linkForProduct(p);a.target='_blank';a.rel='noopener noreferrer';a.innerHTML=iconWhatsApp+'<span>Chiedi su WhatsApp</span>';body.append(a);card.append(body);return card;
   }
   function renderCategory(c){
@@ -495,7 +524,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     else{const grid=make('div','cards');items.forEach(p=>grid.append(cardFor(p)));section.append(grid);}
     root.append(section);
   }
-  function route(){closeMenu();const hash=decodeURIComponent(location.hash.slice(1))||'home';const cat=bySlug(hash);const brand=SETTINGS.siteName||'Le Bontà Italiane';const seoTitle=SETTINGS.seoTitle||brand+' | Catalogo';const seoDescription=SETTINGS.seoDescription||'Scopri il catalogo Le Bontà Italiane e chiedi informazioni su WhatsApp.';const meta=document.querySelector('meta[name="description"]');if(meta)meta.setAttribute('content',seoDescription);const ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle)ogTitle.setAttribute('content',cat?cat.title+' | '+brand:seoTitle);const ogDescription=document.querySelector('meta[property="og:description"]');if(ogDescription)ogDescription.setAttribute('content',seoDescription);if(cat){renderCategory(cat);document.title=cat.title+' | '+brand}else{renderHome();document.title=seoTitle}window.scrollTo(0,0);}
+  function renderProduct(p){
+    const root=$('site-main');root.replaceChildren();const category=bySlug(p.category),section=make('section','container product-page');
+    const crumb=make('a','product-back','← '+(category?category.title:'Torna al catalogo'));crumb.href='#'+encodeURIComponent(p.category||'home');section.append(crumb);
+    const layout=make('div','product-detail-layout'),visual=make('div','product-detail-visual');
+    if(p.image&&(ASSETS[p.image]||p.image.startsWith('data:image/')||p.image.startsWith('https://'))){const img=make('img');setImage(img,p.image);img.alt=p.name;visual.append(img)}else visual.append(make('div','photo-coming','Foto non disponibile'));
+    const info=make('div','product-detail-info');info.append(make('span','section-kicker',category?category.title:'Le Bontà Italiane'),make('h1','',p.name),make('p','product-detail-description',p.description||'Per maggiori dettagli, disponibilità e caratteristiche contattaci direttamente.'),make('p','product-detail-price',productPrice(p)));
+    const details=make('div','product-detail-facts');for(const [label,value] of [[p.formatLabel||'Formato',p.format],[p.compatibilityLabel||'Compatibilità',p.compatibility],['Note',p.blendNote]])if(value)details.append(make('p','',label+': '+value));if(details.childElementCount)info.append(details);
+    const wa=make('a','wa-link product-detail-wa');wa.href=linkForProduct(p);wa.target='_blank';wa.rel='noopener noreferrer';wa.innerHTML=iconWhatsApp+'<span>Richiedi informazioni su WhatsApp</span>';info.append(wa);
+    layout.append(visual,info);section.append(layout);const related=(PRODUCTS[p.category]||[]).filter(x=>x.id!==p.id).slice(0,3);
+    if(related.length){section.append(make('h2','related-title','Potrebbero interessarti'));const grid=make('div','cards related-cards');related.forEach(item=>grid.append(cardFor(item)));section.append(grid)}root.append(section);
+  }
+  function route(){
+    closeMenu();const hash=decodeURIComponent(location.hash.slice(1))||'home';const productId=hash.startsWith('prodotto/')?hash.slice(9):'';
+    const product=productId?Object.values(PRODUCTS).flat().find(p=>String(p.id)===productId):null;const cat=bySlug(hash),brand=SETTINGS.siteName||'Le Bontà Italiane';
+    const seoTitle=SETTINGS.seoTitle||brand+' | Catalogo',seoDescription=SETTINGS.seoDescription||'Scopri il catalogo Le Bontà Italiane e chiedi informazioni su WhatsApp.';
+    const meta=document.querySelector('meta[name="description"]');if(meta)meta.setAttribute('content',seoDescription);
+    const ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle)ogTitle.setAttribute('content',product?product.name+' | '+brand:(cat?cat.title+' | '+brand:seoTitle));
+    const ogDescription=document.querySelector('meta[property="og:description"]');if(ogDescription)ogDescription.setAttribute('content',product?(product.description||seoDescription):seoDescription);
+    if(product){renderProduct(product);document.title=product.name+' | '+brand}else if(cat){renderCategory(cat);document.title=cat.title+' | '+brand}else{renderHome();document.title=seoTitle}window.scrollTo(0,0);
+  }
   async function loadPublishedCatalog(){
     try {
       const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsa3h4dW14YWtraW9wem5nY2N6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4MzkzMjYsImV4cCI6MjEwODQxNTMyNn0.z2KTD-8_7soPOtIHevh7JIBitg0aVaeofSFHT8-GTQo';
@@ -514,9 +562,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
       if(logo){$('header-logo').src=logo;$('drawer-logo').src=logo;}
       $('footer-name').textContent=SETTINGS.siteName||'Le Bontà Italiane';
       $('footer-tagline').textContent=SETTINGS.tagline||'Qualità · Tradizione · Buon gusto';
-      $('footer-contact').href='https://wa.me/'+String(SETTINGS.whatsapp||'393270649626').replace(/\\D/g,'');
+      $('footer-contact').href=genericWhatsAppUrl();
       menu();
       route();
+      scheduleSeasonalPopup();
     } catch(error) {
       console.warn('Catalogo online non aggiornato; uso i dati incorporati.',error);
     }
@@ -526,7 +575,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     const siteName=SETTINGS.siteName || 'Le Bontà Italiane';
     $('footer-name').textContent=siteName;
     $('footer-tagline').textContent=SETTINGS.tagline || 'Qualità · Tradizione · Buon gusto';
-    $('footer-contact').href=`https://wa.me/${String(SETTINGS.whatsapp||'393270649626').replace(/\D/g,'')}`;
+    $('footer-contact').href=genericWhatsAppUrl();
     menu();route();window.addEventListener('hashchange',route);
   }
   setup();
