@@ -35,7 +35,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .header-inner{min-height:105px;display:flex;justify-content:space-between;align-items:center;gap:22px}
 .brand{width:319px;max-width:calc(100% - 90px);display:block}
 .brand img{height:auto;width:100%;object-fit:contain;mix-blend-mode:multiply}
-.menu-toggle{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:11px;flex:0 0 auto;min-width:0;width:auto;height:54px;padding:0 2px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--espresso);transition:transform .18s ease}
+.menu-toggle{display:flex;flex-direction:row;justify-content:flex-end;align-items:center;gap:0;flex:0 0 auto;margin-left:auto;min-width:0;width:auto;height:54px;padding:0 2px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--espresso);transition:transform .18s ease}
 .menu-toggle:hover{background:transparent;transform:translateY(-1px)}.menu-toggle i{display:none!important}
 .menu-toggle span{font:800 17px/1 var(--sans);letter-spacing:.07em;color:var(--espresso);text-transform:uppercase;text-shadow:0 1px 0 rgba(255,255,255,.9),0 2px 3px rgba(48,27,19,.2)}
 /* HOME — SOLO L'OFFERTA, SENZA FOTO O ALTRE SEZIONI */
@@ -396,7 +396,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <body>
 <header class="header"><div class="container header-inner">
 <a aria-label="Torna alla Home di Le Bontà Italiane" class="brand" href="#home"><img alt="Le Bontà Italiane" id="header-logo"/></a>
-<button aria-controls="site-menu" aria-expanded="false" aria-label="Apri il menu delle categorie" class="menu-toggle" id="menu-open" type="button"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span>MENU</span></button>
+<button aria-controls="site-menu" aria-expanded="false" aria-label="Apri il menu delle categorie" class="menu-toggle" id="menu-open" type="button"><span>MENU</span></button>
 </div></header>
 <main id="site-main"></main>
 <footer aria-label="Contatti Le Bontà Italiane" class="footer"><div class="container footer-inner">
@@ -443,10 +443,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   }
   function productUrl(p){return location.origin+location.pathname+'#prodotto/'+encodeURIComponent(p.id);}
   function linkForProduct(p){
-    const lines=['Ciao! Mi interessa '+p.name+'.'];
-    if(p.format)lines.push('Formato: '+p.format+'.');
-    lines.push('È disponibile? Grazie.');
-    return 'https://wa.me/'+whatsappNumber()+'?text='+encodeURIComponent(lines.join('\n'));
+    const name=String(p.name||'questo prodotto').trim();
+    const format=String(p.format||'').trim();
+    const message='Buongiorno, vorrei informazioni su '+name+(format?' ('+format+')':'')+'. È disponibile?';
+    return 'https://wa.me/'+whatsappNumber()+'?text='+encodeURIComponent(message);
   }
   function setImage(img,key) {img.src=photoURL(key);img.loading='lazy';img.decoding='async';}
   function menu() {
