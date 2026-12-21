@@ -519,6 +519,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     if(info.regular)el.append(make('del','',info.regular));
     el.append(make('span',info.label==='Prezzo su richiesta'?'price-note':'',info.label));return el;
   }
+  function productDisplayName(p){
+    const category=String(p.category||'');
+    if((category==='bibite-grappe'||category==='panettoni-sua-maestà')&&p.compatibility)
+      return p.name+' · '+p.compatibility;
+    return p.name;
+  }
+  function productSummary(p){
+    const description=String(p.description||'').trim();
+    if(description&&description!==String(p.format||'').trim())return description;
+    const variant=String(p.compatibility||'').trim();
+    const label=String(p.compatibilityLabel||'Variante').trim();
+    const format=String(p.format||'').trim();
+    if(variant&&format)return label+': '+variant+' · '+format;
+    if(variant)return label+': '+variant;
+    if(format)return 'Formato: '+format;
+    return '';
+  }
   function productDetails(p){
     const details=make('div','product-details');
     for(const [label,value] of [[p.formatLabel||(p.category==='pellet'?'Peso':(p.category?.startsWith('macchine-')?'Tipologia':'Formato')),p.format],[p.compatibilityLabel||'Compatibilità',p.compatibility],['Ingredienti',p.ingredients],['Allergeni',p.allergens],['Provenienza',p.origin],['Conservazione',p.storage]]){
@@ -534,8 +551,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     if(p.image&&(ASSETS[p.image]||/^data:image\//.test(p.image)||/^https?:\/\//.test(p.image))){
       const img=make('img');setImage(img,p.image);img.alt=p.name;photo.append(img);
     }else{photo.classList.add('photo-awaiting');const no=make('div','photo-coming');no.append(make('span','','Foto da inserire'));photo.append(no);}
-    card.append(photo);const body=make('div','product-body');body.append(make('h3','',p.name));
-    if(p.description&&p.description!==p.format)body.append(make('p','product-description',p.description));
+    card.append(photo);const body=make('div','product-body');body.append(make('h3','',productDisplayName(p)));
+    const summary=productSummary(p);if(summary)body.append(make('p','product-description',summary));
     const details=productDetails(p);if(details.children.length)body.append(details);
     body.append(priceElement(p));
     const a=make('a','wa-link');a.href=linkForProduct(p);a.target='_blank';a.rel='noopener noreferrer';a.innerHTML=iconWhatsApp+'<span>Scrivici su WhatsApp</span>';body.append(a);card.append(body);
@@ -551,8 +568,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     const shell=make('div','product-detail-shell'),photo=make('div','product-detail-photo');
     if(p.image){const img=make('img');setImage(img,p.image);img.alt=p.name;img.loading='eager';photo.append(img);}
     const copy=make('div','product-detail-copy'),cat=bySlug(p.category);
-    copy.append(make('span','section-kicker',cat?.title||'Le Bontà Italiane'),make('h1','',p.name));
-    if(p.description&&p.description!==p.format)copy.append(make('p','product-description',p.description));
+    copy.append(make('span','section-kicker',cat?.title||'Le Bontà Italiane'),make('h1','',productDisplayName(p)));
+    const summary=productSummary(p);if(summary)copy.append(make('p','product-description',summary));
     copy.append(priceElement(p));const details=productDetails(p);if(details.children.length)copy.append(details);
     const wa=make('a','wa-link');wa.href=linkForProduct(p);wa.target='_blank';wa.rel='noopener noreferrer';wa.innerHTML=iconWhatsApp+'<span>Scrivici su WhatsApp</span>';copy.append(wa);
     shell.append(photo,copy);section.append(shell);
