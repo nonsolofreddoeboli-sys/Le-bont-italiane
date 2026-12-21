@@ -451,14 +451,6 @@ body.christmas-popup-open{overflow:hidden}
     const shell=make('div','home-page');
     const section=make('section','home-section boxes-section');
     const inner=make('div','container');
-    inner.append(make('h3','home-section-title home-promo-heading','PROMO DEL MESE'));
-    if(SETTINGS.offerImage){
-      const flyer=make('div','home-offer-flyer');
-      const photo=make('img','home-offer-flyer-image');
-      setImage(photo,SETTINGS.offerImage);
-      photo.alt=SETTINGS.offerTitle||'Promozione del mese';
-      flyer.append(photo);inner.append(flyer);
-    }
     inner.append(make('h3','home-section-title home-box-heading','LE NOSTRE BOX'));
     const boxes=(Array.isArray(SETTINGS.boxes)?SETTINGS.boxes:[])
       .filter(b=>b&&b.visible!==false)
