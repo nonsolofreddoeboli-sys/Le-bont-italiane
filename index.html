@@ -487,7 +487,7 @@ body.seasonal-popup-open{overflow:hidden}.seasonal-popup{position:fixed;inset:0;
       const modal=make('div','seasonal-popup');modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Comunicazione stagionale Le Bontà Italiane');
       const panel=make('div','seasonal-popup-panel'),close=make('button','seasonal-popup-close','×'),img=make('img','seasonal-popup-image');
       close.type='button';close.setAttribute('aria-label','Chiudi popup');img.src=photoURL(SETTINGS.popupImage);img.alt='Comunicazione stagionale Le Bontà Italiane';img.loading='eager';
-      let dismissed=false;const dismiss=()=>{if(dismissed)return;dismissed=true;try{localStorage.setItem('lbi_popup_last_seen',String(Date.now()))}catch(_){}modal.remove();document.body.classList.remove('seasonal-popup-open');document.removeEventListener('keydown',onKey);};
+      let dismissed=false;try{localStorage.setItem('lbi_popup_last_seen',String(Date.now()))}catch(_){}const dismiss=()=>{if(dismissed)return;dismissed=true;modal.remove();document.body.classList.remove('seasonal-popup-open');document.removeEventListener('keydown',onKey);};
       const onKey=ev=>{if(ev.key==='Escape')dismiss();};
       close.addEventListener('click',dismiss);modal.addEventListener('click',ev=>{if(ev.target===modal)dismiss()});panel.append(img,close);modal.append(panel);document.body.append(modal);document.body.classList.add('seasonal-popup-open');document.addEventListener('keydown',onKey);close.focus();
     };
