@@ -424,9 +424,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   const bySlug = s => CATS.find(c => c.slug === s);
   const categoryOrder = list => {const a=[...list];if(a.length&&!a[0].parentSlug)return a.sort((x,y)=>String(x.title||'').localeCompare(String(y.title||''),'it',{sensitivity:'base'}));return a.sort((x,y)=>(Number(x.sortOrder)||0)-(Number(y.sortOrder)||0));};
   const make = (tag, cl, tx) => { const el = document.createElement(tag); if (cl) el.className = cl; if (tx !== undefined) el.textContent = tx; return el; };
-  const whatsappNumber=()=>String(SETTINGS.whatsapp||'393270649626').replace(/\\D/g,'');
+  const whatsappNumber=()=>String(SETTINGS.whatsapp||'393270649626').replace(/\D/g,'');
   function genericWhatsAppUrl(){
-    const message='Ciao Le Bontà Italiane! 👋\\n\\nHo visitato il vostro sito e sarei interessato a conoscere meglio i vostri prodotti.\\n\\nVorrei ricevere maggiori informazioni sulla disponibilità, sui prezzi e sulle modalità di acquisto.\\n\\nGrazie!';
+    const message='Ciao Le Bontà Italiane! 👋\n\nHo visitato il vostro sito e sarei interessato a conoscere meglio i vostri prodotti.\n\nVorrei ricevere maggiori informazioni sulla disponibilità, sui prezzi e sulle modalità di acquisto.\n\nGrazie!';
     return 'https://wa.me/'+whatsappNumber()+'?text='+encodeURIComponent(message);
   }
   function productPrice(p){
@@ -445,7 +445,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     const variants=Object.entries(p.formatPrices||{}).filter(([k,v])=>String(k||'').trim()&&String(v||'').trim()).map(([k,v])=>k+': '+v);
     if(variants.length)lines.push('⚖️ Prezzi per formato: '+variants.join(' · '));
     lines.push('💰 Prezzo: '+price.label,'','Vorrei ricevere maggiori informazioni sulla disponibilità e sulle modalità di acquisto.','','🔗 '+productUrl(p),'','Grazie!');
-    return 'https://wa.me/'+whatsappNumber()+'?text='+encodeURIComponent(lines.join('\\n'));
+    return 'https://wa.me/'+whatsappNumber()+'?text='+encodeURIComponent(lines.join('\n'));
   }
   function setImage(img,key) {img.src=photoURL(key);img.loading='lazy';img.decoding='async';}
   function menu() {
