@@ -71,6 +71,31 @@ button,.menu-select,.field input,.field select{min-height:46px}
 
 
 .box-admin-card .actions{justify-content:flex-end;flex-wrap:wrap}.box-admin-card .actions button{font-size:12px;padding:8px 11px}.box-admin-card .danger{background:#fff0ef;color:#9c3434}@media(max-width:760px){.box-admin-card{align-items:flex-start;flex-wrap:wrap}.box-admin-card .actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.box-admin-card .actions button{min-width:0;padding:8px 5px;font-size:11px}}
+
+/* Interfaccia gestionale più chiara e comoda su smartphone */
+.product-admin-card{display:grid;grid-template-columns:52px minmax(0,1fr) 220px;gap:12px;align-items:center}
+.product-admin-card .product-description{margin:5px 0 0;color:#6b796e;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.product-admin-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;min-width:0}
+.product-admin-actions button{min-width:0;padding:9px 8px;font-size:12px;white-space:normal;line-height:1.2}
+.field{min-width:0}.field input,.field textarea,.field select{min-width:0;max-width:100%}
+.item-main{overflow-wrap:anywhere}
+@media(max-width:760px){
+ .product-admin-card{grid-template-columns:44px minmax(0,1fr);align-items:start;gap:9px;padding:11px}
+ .product-admin-card .item-photo{width:44px;height:44px}
+ .product-admin-card .item-main{grid-column:2;grid-row:1}
+ .product-admin-actions{grid-column:1/-1;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .product-admin-actions button{min-height:44px;font-size:13px}
+ .product-admin-card .product-description{font-size:12px;line-height:1.45}
+ .form-grid{grid-template-columns:minmax(0,1fr)}
+ .field.full{grid-column:1}
+ .modal{overflow-x:hidden}
+ .modal .form-grid>*{min-width:0}
+ .offer-stage{min-width:0}
+}
+@media(max-width:380px){
+ .product-admin-actions{grid-template-columns:1fr 1fr}
+ .product-admin-actions button{font-size:12px;padding:8px 5px}
+}
 </style>
 </head>
 <body>
@@ -239,12 +264,11 @@ function renderCategories(q=''){
 function allProducts(){return Object.values(catalog.products||{}).flatMap(a=>Array.isArray(a)?a:[]);}
 function renderProducts(q=''){
  const rows=allProducts().filter(p=>(p.published!==false)===(contentFilter==='published')&&(p.name+' '+p.description+' '+p.category).toLowerCase().includes(q.toLowerCase()));
- $('viewList').innerHTML=rows.map(p=>'<div class="item"><div class="item-photo">'+(p.image?'<img src="'+esc(imageFor(p.image))+'" onerror="this.style.display=\'none\'">':'▣')+'</div><div class="item-main"><strong>'+esc(p.name)+'</strong><small>'+esc((catalog.categories.find(c=>c.slug===p.category)||{}).title||p.category)+' · '+esc(p.price||'Prezzo da inserire')+'</small></div><button class="secondary" data-prod-view="'+esc(p.id)+'">Visualizza</button><button class="secondary" data-prod-edit="'+esc(p.id)+'">Modifica</button><button class="secondary" data-prod-toggle="'+esc(p.id)+'">'+(p.published===false?'Pubblica':'Rendi bozza')+'</button>'+'<button class="danger" data-prod-delete="'+esc(p.id)+'">Elimina</button></div>').join('')||'<div class="empty">Nessun prodotto trovato.</div>';
- document.querySelectorAll('[data-prod-view]').forEach(b=>b.onclick=()=>{const p=allProducts().find(x=>x.id===b.dataset.prodView);showPreview('Scheda prodotto',p.name,(p.description||'')+'\n'+(p.formatLabel||'Formato')+': '+(p.format||'—')+'\n'+(p.compatibilityLabel||'Compatibilità')+': '+(p.compatibility||'—')+'\nPrezzo: '+(p.price||'Da inserire'),p.image)});
+ $('viewList').innerHTML=rows.map(p=>'<article class="item product-admin-card"><div class="item-photo">'+(p.image?'<img src="'+esc(imageFor(p.image))+'" onerror="this.style.display=\'none\'">':'▣')+'</div><div class="item-main"><strong>'+esc(p.name)+'</strong><small>'+esc((catalog.categories.find(c=>c.slug===p.category)||{}).title||p.category)+' · '+esc(p.price||'Prezzo su richiesta')+'</small><p class="product-description">'+esc(p.description||[p.format,p.compatibility?((p.compatibilityLabel||'Variante')+': '+p.compatibility):''].filter(Boolean).join(' · ')||'Descrizione da completare')+'</p></div><div class="product-admin-actions"><button type="button" class="secondary" data-prod-edit="'+esc(p.id)+'">Modifica</button><button type="button" class="secondary" data-prod-view="'+esc(p.id)+'">Anteprima</button><button type="button" class="secondary" data-prod-toggle="'+esc(p.id)+'">'+(p.published===false?'Pubblica':'Bozza')+'</button><button type="button" class="danger" data-prod-delete="'+esc(p.id)+'">Elimina</button></div></article>').join('')||'<div class="empty">Nessun prodotto trovato.</div>';
+ document.querySelectorAll('[data-prod-view]').forEach(b=>b.onclick=()=>{const p=allProducts().find(x=>x.id===b.dataset.prodView);if(!p)return;showPreview('Scheda prodotto',p.name,(p.description||'')+'\n'+(p.formatLabel||'Formato')+': '+(p.format||'—')+'\n'+(p.compatibilityLabel||'Compatibilità')+': '+(p.compatibility||'—')+'\nPrezzo: '+(p.price||'Da inserire'),p.image)});
  document.querySelectorAll('[data-prod-edit]').forEach(b=>b.onclick=()=>editProduct(b.dataset.prodEdit));
  document.querySelectorAll('[data-prod-toggle]').forEach(b=>b.onclick=async()=>{const p=allProducts().find(x=>x.id===b.dataset.prodToggle);if(!p)return;const parent=catalog.categories.find(c=>c.slug===p.category);if(p.published===false&&parent&&parent.published===false){alert('Prima pubblica la categoria collegata.');return;}p.published=p.published===false;try{await persistCatalog();openView('products');}catch(e){alert('Salvataggio non riuscito: '+e.message);}});
  document.querySelectorAll('[data-prod-delete]').forEach(b=>b.onclick=async()=>{const p=allProducts().find(x=>x.id===b.dataset.prodDelete);if(!p)return;if(!confirm('Eliminare definitivamente il prodotto "'+p.name+'"?'))return;const backup=JSON.stringify(catalog);for(const k of Object.keys(catalog.products))catalog.products[k]=(catalog.products[k]||[]).filter(x=>x.id!==b.dataset.prodDelete);try{await persistCatalog();openView('products');updateCounts();}catch(e){catalog=JSON.parse(backup);alert('Eliminazione non riuscita: '+e.message);openView('products');}});
- document.querySelectorAll('[data-prod-del]').forEach(b=>b.onclick=()=>{if(confirm('Eliminare questo prodotto?')){for(const k of Object.keys(catalog.products))catalog.products[k]=(catalog.products[k]||[]).filter(x=>x.id!==b.dataset.prodDel);renderProducts($('searchBox')?.value||'');updateCounts();}});
 }
 function renderOffers(){
  const offers=catalog.settings.offers||[],current=catalog.settings.offerImage||'';
