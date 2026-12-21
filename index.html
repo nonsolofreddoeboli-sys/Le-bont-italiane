@@ -358,6 +358,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* Prezzi dinamici, schede prodotto e contatti WhatsApp */
 .product-price{margin:0 0 12px!important;min-height:0!important;color:var(--espresso)!important;font:700 19px/1.3 var(--sans)!important}.product-detail-link{display:block;margin:0 0 10px;text-align:center;color:var(--coffee-mid);font:600 12px/1.4 var(--sans);text-decoration:underline;text-underline-offset:3px}.product-page{padding:30px 0 70px}.product-back{display:inline-block;margin-bottom:22px;color:var(--coffee-mid);font:600 13px/1.4 var(--sans)}.product-detail-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(22px,5vw,60px);align-items:start}.product-detail-visual{min-height:320px;display:grid;place-items:center;padding:24px;border:1px solid var(--line);border-radius:20px;background:#fff}.product-detail-visual img{width:100%;height:auto;max-height:560px;object-fit:contain}.product-detail-info{padding:12px 0}.product-detail-info h1{margin:10px 0 16px;color:var(--espresso);font:500 clamp(29px,4vw,43px)/1.13 var(--serif)}.product-detail-description{color:var(--muted);font:15px/1.7 var(--sans)}.product-detail-price{margin:20px 0;color:var(--espresso);font:750 29px/1.2 var(--sans)}.product-detail-facts{margin:16px 0 22px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.product-detail-facts p{margin:7px 0;color:var(--coffee);font:13px/1.5 var(--sans)}.product-detail-wa{min-height:52px;font-size:13px!important}.related-title{margin:36px 0 16px;color:var(--espresso);font:500 27px/1.2 var(--serif)}.drawer-contact{display:flex;align-items:center;justify-content:center;margin:15px 0 0;padding:13px 15px;border:1px solid rgba(255,255,255,.55);border-radius:30px;color:#fff!important;font:700 13px/1.3 var(--sans);text-decoration:none!important}.menu-toggle i{transition:transform .22s ease,opacity .18s ease}.menu-toggle.is-open i:nth-of-type(1){transform:translateY(5px) rotate(45deg)}.menu-toggle.is-open i:nth-of-type(2){opacity:0}.menu-toggle.is-open i:nth-of-type(3){transform:translateY(-5px) rotate(-45deg)}@media(max-width:700px){.product-detail-layout{grid-template-columns:1fr;gap:18px}.product-detail-visual{min-height:230px;padding:14px}.product-detail-visual img{max-height:360px}.product-detail-info{padding:0 3px}.product-detail-price{font-size:26px}.related-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.related-cards{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.menu-toggle i{transition:none}}
+
+/* Popup stagionale: immagine intera, chiusura accessibile e livelli coordinati */
+body.seasonal-popup-open{overflow:hidden}.seasonal-popup{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:18px;background:rgba(25,16,12,.72);animation:seasonalFade .22s ease both}.seasonal-popup-panel{position:relative;width:min(760px,94vw);max-height:90dvh;padding:10px;border:1px solid rgba(255,255,255,.55);border-radius:18px;background:#fff;box-shadow:0 20px 70px rgba(0,0,0,.28);animation:seasonalRise .25s ease both}.seasonal-popup-image{display:block;width:100%;height:auto;max-height:calc(90dvh - 20px);object-fit:contain;border-radius:11px}.seasonal-popup-close{position:absolute;top:17px;right:17px;display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(45,28,22,.86);color:#fff;font:300 34px/1 var(--sans);cursor:pointer}.seasonal-popup-close:focus-visible{outline:3px solid var(--bronze);outline-offset:3px}@keyframes seasonalFade{from{opacity:0}to{opacity:1}}@keyframes seasonalRise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:570px){.seasonal-popup{padding:10px}.seasonal-popup-panel{width:100%;padding:6px;border-radius:13px}.seasonal-popup-image{max-height:88dvh}.seasonal-popup-close{top:12px;right:12px;width:40px;height:40px}}@media(prefers-reduced-motion:reduce){.seasonal-popup,.seasonal-popup-panel{animation:none}}
 </style>
 </head>
 <body>
@@ -471,6 +474,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     document.addEventListener('keydown',onKey);
     close.focus();
   }
+  function scheduleSeasonalPopup(){
+    if(SETTINGS.popupEnabled!==true||!SETTINGS.popupImage)return;
+    const now=new Date(),today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    if(SETTINGS.popupStart&&today<SETTINGS.popupStart)return;
+    if(SETTINGS.popupEnd&&today>SETTINGS.popupEnd)return;
+    const interval=Math.max(5,Math.min(1440,Number(SETTINGS.popupFrequencyMinutes)||30))*60000;
+    let last=0;try{last=Number(localStorage.getItem('lbi_popup_last_seen')||0)}catch(_){}
+    if(Date.now()-last<interval)return;
+    const show=()=>{
+      if(drawer.classList.contains('open')||document.querySelector('.promotion-lightbox,.seasonal-popup')){window.setTimeout(show,1000);return;}
+      const modal=make('div','seasonal-popup');modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Comunicazione stagionale Le Bontà Italiane');
+      const panel=make('div','seasonal-popup-panel'),close=make('button','seasonal-popup-close','×'),img=make('img','seasonal-popup-image');
+      close.type='button';close.setAttribute('aria-label','Chiudi popup');img.src=photoURL(SETTINGS.popupImage);img.alt='Comunicazione stagionale Le Bontà Italiane';img.loading='eager';
+      let dismissed=false;const dismiss=()=>{if(dismissed)return;dismissed=true;try{localStorage.setItem('lbi_popup_last_seen',String(Date.now()))}catch(_){}modal.remove();document.body.classList.remove('seasonal-popup-open');document.removeEventListener('keydown',onKey);};
+      const onKey=ev=>{if(ev.key==='Escape')dismiss();};
+      close.addEventListener('click',dismiss);modal.addEventListener('click',ev=>{if(ev.target===modal)dismiss()});panel.append(img,close);modal.append(panel);document.body.append(modal);document.body.classList.add('seasonal-popup-open');document.addEventListener('keydown',onKey);close.focus();
+    };
+    window.setTimeout(show,5000);
+  }
   function cardFor(p){
     const card=make('article','product-card');const photo=make('div','product-photo');
     if(p.image && (ASSETS[p.image] || /^data:image\//.test(p.image) || /^https:\/\//.test(p.image))){
@@ -543,6 +565,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
       $('footer-contact').href=genericWhatsAppUrl();
       menu();
       route();
+      scheduleSeasonalPopup();
     } catch(error) {
       console.warn('Catalogo online non aggiornato; uso i dati incorporati.',error);
     }
