@@ -383,12 +383,40 @@ body.christmas-popup-open{overflow:hidden}
 .christmas-continue:hover{background:#684638}
 @keyframes christmasFade{from{opacity:0}to{opacity:1}}
 @media(max-width:570px){.drawer .drawer-whatsapp{width:100%}.christmas-card{padding:42px 25px 29px;border-radius:19px}.christmas-card p{font-size:14px}}
+
+/* MENU SOLO TESTO — nessuna icona, colori e identità invariati */
+.menu-toggle{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:0!important;
+  height:48px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.menu-toggle i{display:none!important}
+.menu-toggle span{
+  display:block!important;
+  color:var(--espresso)!important;
+  font:800 16px/1 var(--sans)!important;
+  letter-spacing:.055em!important;
+  text-transform:uppercase!important;
+  white-space:nowrap!important;
+}
+@media(max-width:570px){
+  .menu-toggle{width:auto!important;height:46px!important;padding:0!important}
+  .menu-toggle span{font-size:16px!important}
+}
 </style>
 </head>
 <body>
 <header class="header"><div class="container header-inner">
 <a aria-label="Torna alla Home di Le Bontà Italiane" class="brand" href="#home"><img alt="Le Bontà Italiane" id="header-logo"/></a>
-<button aria-controls="site-menu" aria-expanded="false" aria-label="Apri il menu delle categorie" class="menu-toggle" id="menu-open" type="button"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span>MENU</span></button>
+<button aria-controls="site-menu" aria-expanded="false" aria-label="Apri il menu delle categorie" class="menu-toggle" id="menu-open" type="button"><span>MENU</span></button>
 </div></header>
 <main id="site-main"></main>
 <footer aria-label="Contatti Le Bontà Italiane" class="footer"><div class="container footer-inner">
