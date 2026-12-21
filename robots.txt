@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /business/
+Sitemap: https://lebontaitaliane.it/sitemap.xml
