@@ -528,7 +528,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   }
   function cardFor(p){
     const card=make('article','product-card'),photo=make('div','product-photo');
-    if(p.image&&(ASSETS[p.image]||/^data:image\\//.test(p.image)||/^https?:\\/\\//.test(p.image))){
+    if(p.image&&(ASSETS[p.image]||/^data:image\//.test(p.image)||/^https?:\/\//.test(p.image))){
       const img=make('img');setImage(img,p.image);img.alt=p.name;photo.append(img);
     }else{photo.classList.add('photo-awaiting');const no=make('div','photo-coming');no.append(make('span','','Foto da inserire'));photo.append(no);}
     card.append(photo);const body=make('div','product-body');body.append(make('h3','',p.name));
