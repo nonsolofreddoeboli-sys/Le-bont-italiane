@@ -392,6 +392,29 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* Le schede prodotto non sono interattive: resta attivo soltanto il pulsante WhatsApp. */
 .product-card{cursor:default!important}.product-card:focus{outline:none!important}
 </style>
+
+<style id="menu-text-only-and-price-fallback">
+/* MENU solo testuale, come richiesto */
+.menu-toggle{
+  min-width:0!important;width:auto!important;height:48px!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:0!important;
+}
+.menu-toggle i{display:none!important}
+.menu-toggle span{
+  display:block!important;color:var(--espresso)!important;
+  font:800 16px/1 var(--sans)!important;letter-spacing:.07em!important;
+  text-transform:uppercase!important;text-shadow:0 1px 2px rgba(48,27,19,.14)!important;
+}
+@media(max-width:570px){
+  .menu-toggle{min-width:0!important;width:auto!important;height:46px!important;padding:0!important}
+  .menu-toggle span{font-size:16px!important}
+}
+/* Se il gestionale non contiene ancora un importo, dichiararlo chiaramente. */
+.product-price .price-note{display:inline-block}
+</style>
 </head>
 <body>
 <header class="header"><div class="container header-inner">
@@ -429,12 +452,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   const make = (tag, cl, tx) => { const el = document.createElement(tag); if (cl) el.className = cl; if (tx !== undefined) el.textContent = tx; return el; };
   const whatsappNumber=()=>String(SETTINGS.whatsapp||'393270649626').replace(/\D/g,'');
   function genericWhatsAppUrl(){
-    const message='Ciao! Vorrei maggiori informazioni. Grazie.';
+    const message='Ciao Le Bontà Italiane! Vorrei informazioni su prodotti, disponibilità e prezzi. Grazie.';
     return 'https://wa.me/'+whatsappNumber()+'?text='+encodeURIComponent(message);
   }
   function productPrice(p){
     const sale=String(p.salePrice??'').trim(),regular=String(p.price??'').trim(),chosen=sale||regular;
-    if(!chosen)return {label:'',regular:''};
+    if(!chosen){
+      const formatPrices=Object.values(p.formatPrices||{}).filter(v=>String(v??'').trim());
+      return {label:formatPrices.length?'':'Prezzo su richiesta',regular:''};
+    }
     const numeric=chosen.replace(/[^0-9,.-]/g,'').replace(',','.'),n=Number(numeric);
     const label=Number.isFinite(n)&&numeric!==''?new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n):chosen;
     const old=regular.replace(/[^0-9,.-]/g,'').replace(',','.'),oldN=Number(old);
@@ -443,8 +469,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   }
   function productUrl(p){return location.origin+location.pathname+'#prodotto/'+encodeURIComponent(p.id);}
   function linkForProduct(p){
-    const lines=['Ciao! Mi interessa '+p.name+'.'];
+    const lines=['Ciao Le Bontà Italiane! Vorrei informazioni su '+p.name+'.'];
     if(p.format)lines.push('Formato: '+p.format+'.');
+    const price=productPrice(p).label;
+    if(price)lines.push('Prezzo: '+price+'.');
+    else {
+      const variants=Object.entries(p.formatPrices||{}).filter(([k,v])=>String(k||'').trim()&&String(v||'').trim()).map(([k,v])=>k+': '+v);
+      lines.push(variants.length?'Prezzi: '+variants.join(', ')+'.':'Prezzo: su richiesta.');
+    }
     lines.push('È disponibile? Grazie.');
     return 'https://wa.me/'+whatsappNumber()+'?text='+encodeURIComponent(lines.join('\n'));
   }
