@@ -398,7 +398,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <main id="site-main"></main>
 <footer aria-label="Contatti Le Bontà Italiane" class="footer"><div class="container footer-inner">
 <div class="footer-identity"><strong id="footer-name">Le Bontà Italiane</strong><p id="footer-tagline">Qualità · Tradizione · Buon gusto</p></div>
-<a aria-label="Chiedi informazioni su WhatsApp" class="footer-whatsapp" href="https://wa.me/393270649626" id="footer-contact" rel="noopener noreferrer" target="_blank">
+<a aria-label="Scrivici su WhatsApp" class="footer-whatsapp" href="https://wa.me/393270649626" id="footer-contact" rel="noopener noreferrer" target="_blank">
 <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M20.1 11.7a8.2 8.2 0 0 1-11.9 7.4L3.7 20.3l1.2-4.5a8.2 8.2 0 1 1 15.2-4.1Z"></path><path d="M8.2 8.6c-.5.4-.6 1.1-.2 2.1.9 2.3 3.6 4 5.8 4.1 1.1.1 1.8-.6 1.8-1.1 0-.3-1.7-1.2-2.1-1.2l-.9.9c-1.1-.5-2.1-1.4-2.6-2.4l.8-.9c-.1-.4-.8-1.9-1-1.9-.4-.1-1.1.1-1.4.6Z"></path></svg>
   Chiedi su WhatsApp</a>
 </div></footer>
@@ -538,7 +538,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     if(p.description&&p.description!==p.format)body.append(make('p','product-description',p.description));
     const details=productDetails(p);if(details.children.length)body.append(details);
     body.append(priceElement(p));
-    const a=make('a','wa-link');a.href=linkForProduct(p);a.target='_blank';a.rel='noopener noreferrer';a.innerHTML=iconWhatsApp+'<span>Richiedi informazioni</span>';body.append(a);card.append(body);
+    const a=make('a','wa-link');a.href=linkForProduct(p);a.target='_blank';a.rel='noopener noreferrer';a.innerHTML=iconWhatsApp+'<span>Scrivici su WhatsApp</span>';body.append(a);card.append(body);
     card.addEventListener('click',ev=>{if(ev.target.closest('a,button'))return;location.hash='prodotto/'+encodeURIComponent(p.id);});
     card.tabIndex=0;card.setAttribute('role','link');card.setAttribute('aria-label','Apri la scheda di '+p.name);
     card.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();location.hash='prodotto/'+encodeURIComponent(p.id);}});
@@ -554,7 +554,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     copy.append(make('span','section-kicker',cat?.title||'Le Bontà Italiane'),make('h1','',p.name));
     if(p.description&&p.description!==p.format)copy.append(make('p','product-description',p.description));
     copy.append(priceElement(p));const details=productDetails(p);if(details.children.length)copy.append(details);
-    const wa=make('a','wa-link');wa.href=linkForProduct(p);wa.target='_blank';wa.rel='noopener noreferrer';wa.innerHTML=iconWhatsApp+'<span>Richiedi informazioni</span>';copy.append(wa);
+    const wa=make('a','wa-link');wa.href=linkForProduct(p);wa.target='_blank';wa.rel='noopener noreferrer';wa.innerHTML=iconWhatsApp+'<span>Scrivici su WhatsApp</span>';copy.append(wa);
     shell.append(photo,copy);section.append(shell);
     const related=(PRODUCTS[p.category]||[]).filter(x=>x.id!==p.id).slice(0,3);
     if(related.length){const block=make('section','related-products');block.append(make('h2','','Potrebbero interessarti'));const grid=make('div','cards');related.forEach(x=>grid.append(cardFor(x)));block.append(grid);section.append(block);}
