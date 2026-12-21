@@ -449,6 +449,14 @@ body.christmas-popup-open{overflow:hidden}
   function renderHome(){
     const root=$('site-main');root.replaceChildren();
     const shell=make('div','home-page');
+    const promoImage=SETTINGS.offerImage||'assets/promo-dicembre-2026.jpg';
+    const promo=make('section','home-section promo-section');
+    const promoInner=make('div','container');
+    promoInner.append(make('h3','home-section-title','PROMO DEL MESE'));
+    const flyer=make('div','home-offer-flyer');
+    const promoPhoto=make('img','home-offer-flyer-image');
+    setImage(promoPhoto,promoImage);promoPhoto.alt='Volantino promozionale Dicembre 2026';promoPhoto.loading='eager';
+    flyer.append(promoPhoto);promoInner.append(flyer);promo.append(promoInner);shell.append(promo);
     const section=make('section','home-section boxes-section');
     const inner=make('div','container');
     inner.append(make('h3','home-section-title home-box-heading','LE NOSTRE BOX'));
