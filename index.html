@@ -603,9 +603,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
       if(logo){$('header-logo').src=logo;$('drawer-logo').src=logo;}
       $('footer-name').textContent=SETTINGS.siteName||'Le Bontà Italiane';
       $('footer-tagline').textContent=SETTINGS.tagline||'Qualità · Tradizione · Buon gusto';
-      $('footer-contact').href=genericWhatsAppUrl();
-    $('drawer-whatsapp').href=genericWhatsAppUrl();
-    menu();route();;
+      $('footer-contact').href=genericWhatsAppUrl();$('drawer-whatsapp').href=genericWhatsAppUrl();
+      menu();
+      route();
+    } catch(error) {
+      console.warn('Catalogo online non aggiornato; uso i dati incorporati.',error);
+    }
+  }
+  function setup(){
+    const logo=SETTINGS.logoImage || ASSETS['assets/logo-9.webp'];if(logo){$('header-logo').src=logo;$('drawer-logo').src=logo;}
+    const siteName=SETTINGS.siteName || 'Le Bontà Italiane';
+    $('footer-name').textContent=siteName;
+    $('footer-tagline').textContent=SETTINGS.tagline || 'Qualità · Tradizione · Buon gusto';
+    $('footer-contact').href=genericWhatsAppUrl();$('drawer-whatsapp').href=genericWhatsAppUrl();
     menu();route();window.addEventListener('hashchange',route);
   }
   function scheduleNatalPopup(){
