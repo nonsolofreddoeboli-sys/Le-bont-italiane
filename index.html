@@ -426,7 +426,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   const make = (tag, cl, tx) => { const el = document.createElement(tag); if (cl) el.className = cl; if (tx !== undefined) el.textContent = tx; return el; };
   const whatsappNumber=()=>String(SETTINGS.whatsapp||'393270649626').replace(/\D/g,'');
   function genericWhatsAppUrl(){
-    const message='Ciao Le Bontà Italiane! 👋\n\nHo visitato il vostro sito e sarei interessato a conoscere meglio i vostri prodotti.\n\nVorrei ricevere maggiori informazioni sulla disponibilità, sui prezzi e sulle modalità di acquisto.\n\nGrazie!';
+    const message='Ciao! Vorrei informazioni sui prodotti e sulle offerte disponibili. Grazie.';
     return 'https://wa.me/'+whatsappNumber()+'?text='+encodeURIComponent(message);
   }
   function productPrice(p){
@@ -440,11 +440,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   }
   function productUrl(p){return location.origin+location.pathname+'#prodotto/'+encodeURIComponent(p.id);}
   function linkForProduct(p){
-    const price=productPrice(p),lines=['Ciao Le Bontà Italiane! 👋','','Ho visitato il vostro sito e sono interessato a questo prodotto:','','📦 Prodotto: '+p.name];
-    if(p.format)lines.push('⚖️ Formato: '+p.format);
-    const variants=Object.entries(p.formatPrices||{}).filter(([k,v])=>String(k||'').trim()&&String(v||'').trim()).map(([k,v])=>k+': '+v);
-    if(variants.length)lines.push('⚖️ Prezzi per formato: '+variants.join(' · '));
-    lines.push('💰 Prezzo: '+price.label,'','Vorrei ricevere maggiori informazioni sulla disponibilità e sulle modalità di acquisto.','','🔗 '+productUrl(p),'','Grazie!');
+    const lines=['Ciao! Mi interessa '+p.name+'.'];
+    if(p.format)lines.push('Formato: '+p.format+'.');
+    lines.push('È disponibile? Grazie.');
     return 'https://wa.me/'+whatsappNumber()+'?text='+encodeURIComponent(lines.join('\n'));
   }
   function setImage(img,key) {img.src=photoURL(key);img.loading='lazy';img.decoding='async';}
