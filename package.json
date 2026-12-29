@@ -1,0 +1,8 @@
+{
+  "name": "lebontaitaliane-development",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-preview.mjs"
+  }
+}
