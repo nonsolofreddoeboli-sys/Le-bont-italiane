@@ -13,9 +13,11 @@ case "$SUPABASE_URL" in
 esac
 command -v curl >/dev/null
 command -v python3 >/dev/null
+command -v file >/dev/null
 
 while IFS= read -r object; do
   [ -n "$object" ] || continue
+  case "$object" in /*|../*|*/../*|*/..) echo "Unsafe object path: $object" >&2; exit 1;; esac
   source="$BACKUP_DIR/storage/catalog-assets/$object"
   [ -f "$source" ] || { echo "Missing backup object: $object" >&2; exit 1; }
   encoded="$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1], safe="/"))' "$object")"
