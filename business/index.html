@@ -77,7 +77,7 @@ button,.menu-select,.field input,.field select{min-height:46px}
 <body>
 <header class="top">
  <a class="brand" href="/" aria-label="Torna alla home Le Bontà Italiane"><span class="brand-mark">✦</span><span>Le Bontà Italiane<small>GESTIONALE</small></span></a>
- <div class="top-right"><a class="home-link" href="/">← Torna al sito</a><select class="menu-select" id="quickMenu" aria-label="Menu gestionale"><option value="">☰ Menu gestionale</option><option value="categories">Categorie</option><option value="products">Prodotti</option><option value="offers">Offerte</option><option value="offers">Locandina homepage</option><option value="boxes">Box</option><option value="media">Immagini</option><option value="settings">Impostazioni</option><option value="users">Utenti</option><option value="analytics">Statistiche sito</option></select></div>
+ <div class="top-right"><a class="home-link" href="/">← Torna al sito</a><select class="menu-select" id="quickMenu" aria-label="Menu gestionale"><option value="">☰ Menu gestionale</option><option value="categories">Categorie</option><option value="products">Prodotti</option><option value="offers">Offerte</option><option value="offers">Locandina homepage</option><option value="boxes">Box</option><option value="media">Immagini</option><option value="settings">Impostazioni</option><option value="users">Utenti</option><option value="analytics">Statistiche sito</option><option value="versions">Storico versioni</option></select></div>
 </header>
 <main class="wrap">
  <section id="login" class="panel" style="max-width:440px;margin:50px auto">
@@ -97,13 +97,13 @@ button,.menu-select,.field input,.field select{min-height:46px}
    <article class="tile"><span class="tile-icon">▧</span><h2>Immagini</h2><p>Controlla le immagini associate ai prodotti</p><button data-open="media">Visualizza immagini</button></article>
    <article class="tile"><span class="tile-icon">⚙</span><h2>Impostazioni</h2><p>Modifica testi e informazioni del sito</p><button data-open="settings">Visualizza impostazioni</button></article>
    <article class="tile"><span class="tile-icon">♙</span><h2>Utenti</h2><p>Consulta gli accessi amministrativi</p><button data-open="users">Visualizza utenti</button></article>
-   <article class="tile"><span class="tile-icon">▥</span><h2>Statistiche sito</h2><p>Controlla visite, pagine e dispositivi</p><button data-open="analytics">Visualizza statistiche</button></article>
+   <article class="tile"><span class="tile-icon">▥</span><h2>Statistiche sito</h2><p>Controlla visite, pagine e dispositivi</p><button data-open="analytics">Visualizza statistiche</button></article><article class="tile"><span class="tile-icon">↶</span><h2>Storico versioni</h2><p>Consulta le pubblicazioni e ripristina una versione precedente</p><button data-open="versions">Visualizza versioni</button></article>
   </div>
   <section id="workspace" class="panel hidden">
    <div class="panel-head"><div><div class="eyebrow">Gestione contenuti</div><h2 id="viewTitle">Categorie</h2></div><div class="actions"><button class="secondary" id="backBtn">← Pannello</button><button id="addBtn">＋ Aggiungi</button></div></div>
    <div id="viewTools" style="margin-bottom:13px"></div><div id="viewList" class="list"></div>
   </section>
-  <section class="panel" id="publishInfo"><div class="panel-head"><h2>Pubblicazione</h2><span class="eyebrow">Un solo comando</span></div><p class="muted">Puoi preparare le modifiche e salvarle come bozza sul dispositivo. Quando hai finito, premi <b>Pubblica tutto</b>: categorie, prodotti e offerte vengono inviati insieme a Supabase.</p><div class="actions"><button class="secondary" id="draftBtn2">Salva modifiche</button><button id="publishBtn2">Pubblica bozza</button></div></section>
+  <section class="panel" id="publishInfo"><div class="panel-head"><h2>Pubblicazione</h2><span class="eyebrow">Un solo comando</span></div><p class="muted">Le modifiche vengono salvate come bozza privata nell’ambiente di sviluppo. Soltanto <b>Pubblica bozza</b> aggiorna il catalogo pubblico di sviluppo e crea una versione nello storico.</p><div class="actions"><button class="secondary" id="draftBtn2">Salva modifiche</button><button id="publishBtn2">Pubblica bozza</button></div></section>
  </section>
 </main>
 <div id="modalRoot"></div>
@@ -158,15 +158,14 @@ async function loadData(){
  const {data:draft,error:draftError}=await db.from('site_content_drafts').select('id,content').eq('status','draft').order('updated_at',{ascending:false}).limit(1).maybeSingle();
  if(draftError)throw draftError;
  if(draft?.content){activeDraftId=draft.id;catalog=draft.content;msg('Bozza privata ripristinata. Le modifiche non sono pubbliche.','warn');}
- const draft=localStorage.getItem('lbi-business-draft');
- if(draft){try{const parsed=JSON.parse(draft);if(parsed&&parsed.categories&&parsed.products){catalog=parsed;msg('Bozza locale ripristinata. Controlla le modifiche prima di pubblicare.','warn')}}catch{}}
+
  updateCounts();
 }
 function openView(view){
  currentView=view;if(view==='categories'||view==='products')contentFilter=contentFilter||'published';$('dashboard').classList.add('hidden');$('publishInfo').classList.add('hidden');$('workspace').classList.remove('hidden');
- const names={categories:'Categorie e sottocategorie',products:'Prodotti',offers:'Offerte e locandina homepage',boxes:'Le nostre box',media:'Immagini prodotti',settings:'Impostazioni del sito',users:'Utenti autorizzati',analytics:'Statistiche sito web'};
+ const names={categories:'Categorie e sottocategorie',products:'Prodotti',offers:'Offerte e locandina homepage',boxes:'Le nostre box',media:'Immagini prodotti',settings:'Impostazioni del sito',users:'Utenti autorizzati',analytics:'Statistiche sito web',versions:'Storico versioni'};
  $('viewTitle').textContent=names[view]||'Gestione';$('addBtn').classList.toggle('hidden',!['categories','products','offers','boxes'].includes(view));
- $('viewTools').innerHTML=view==='products'?'<input class="search" id="searchBox" placeholder="Cerca un prodotto…">':view==='categories'?'<div class="drag-hint">Le categorie principali sul sito sono sempre in ordine alfabetico. Le sottocategorie mantengono il loro ordine.</div><input class="search" id="searchBox" placeholder="Cerca una categoria…" style="margin-top:10px">':'';
+ $('viewTools').innerHTML=view==='products'?'<input class="search" id="searchBox" placeholder="Cerca un prodotto…"><div class="actions" style="margin-top:10px"><button type="button" class="secondary" id="exportProductsCsv">Esporta CSV per Excel</button><button type="button" class="secondary" id="importProductsCsv">Importa CSV</button><input id="productCsvFile" type="file" accept=".csv,text/csv" hidden></div>':view==='categories'?'<div class="drag-hint">Le categorie principali sul sito sono sempre in ordine alfabetico. Le sottocategorie mantengono il loro ordine.</div><input class="search" id="searchBox" placeholder="Cerca una categoria…" style="margin-top:10px">':'';
  if(view==='products'||view==='categories'){
   $('viewTools').innerHTML+='<div class="actions" style="margin-top:10px"><button type="button" id="showPublished" class="'+(contentFilter==='published'?'':'secondary')+'">Pubblicati</button><button type="button" id="showDrafts" class="'+(contentFilter==='draft'?'':'secondary')+'">Bozze</button></div>';
   $('showPublished').onclick=()=>{contentFilter='published';openView(view);};
@@ -174,8 +173,9 @@ function openView(view){
  }
  if(view==='users'){$('addBtn').classList.add('hidden');$('viewList').innerHTML=currentUser?'<div class="user-row">'+esc(currentUser.email||'Account di test')+'<small>Account autenticato nell’ambiente di sviluppo</small></div>':'<div class="empty">Nessun account amministratore autenticato.</div>';return;}
  if(view==='analytics'){$('addBtn').classList.add('hidden');renderAnalytics();return;}
+ if(view==='versions'){$('addBtn').classList.add('hidden');renderVersions();return;}
  if(view==='settings'){$('addBtn').classList.add('hidden');$('viewList').innerHTML=settingsForm();return;}
- if(view==='categories')renderCategories();if(view==='products')renderProducts();if(view==='offers')renderOffers();if(view==='boxes')renderBoxes();if(view==='media')renderMedia();
+ if(view==='categories')renderCategories();if(view==='products'){renderProducts();bindProductImportExport();}if(view==='offers')renderOffers();if(view==='boxes')renderBoxes();if(view==='media')renderMedia();
  const search=$('searchBox');if(search)search.addEventListener('input',()=>{if(view==='products')renderProducts(search.value);else renderCategories(search.value)});
 }
 
@@ -225,6 +225,58 @@ async function renderAnalytics(){
  $('analyticsRange').onchange=load;
  $('analyticsRefresh').onclick=load;
  await load();
+}
+
+async function renderVersions(){
+ $('viewList').innerHTML='<div class="empty">Caricamento storico…</div>';
+ const {data,error}=await db.from('site_content_versions').select('id,version_label,created_at').order('created_at',{ascending:false}).limit(50);
+ if(error){$('viewList').innerHTML='<div class="status err">Storico non disponibile: '+esc(error.message)+'</div>';return;}
+ const rows=data||[];
+ $('viewList').innerHTML=rows.map(v=>'<div class="item"><div class="item-main"><strong>'+esc(v.version_label||('Versione #'+v.id))+'</strong><small>'+esc(new Date(v.created_at).toLocaleString('it-IT'))+' · ID '+v.id+'</small></div><button class="secondary" data-version-restore="'+v.id+'">Ripristina</button></div>').join('')||'<div class="empty">Non ci sono ancora versioni pubblicate. La prima apparirà dopo una pubblicazione.</div>';
+ document.querySelectorAll('[data-version-restore]').forEach(button=>button.onclick=async()=>{
+  const id=Number(button.dataset.versionRestore);
+  if(!confirm('Ripristinare la versione #'+id? 'Ripristinare la versione #'+id+'? Il catalogo pubblico di sviluppo verrà aggiornato e sarà registrata una nuova versione.':'Ripristinare questa versione?'))return;
+  button.disabled=true;
+  try{const {data,error}=await db.rpc('restore_catalog_version',{p_version_id:id});if(error)throw error;await loadData();msg('Versione ripristinata. Nuova versione #'+data+'.');renderVersions();}
+  catch(e){msg('Ripristino non riuscito: '+e.message,'err');}
+  finally{button.disabled=false;}
+ });
+}
+
+function csvEscape(value){const s=String(value??'');return /[",\\n\\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function exportProductsCsv(){
+ const headers=['id','name','category','price','salePrice','formatLabel','format','compatibilityLabel','compatibility','published','image','description'];
+ const rows=allProducts().map(p=>headers.map(k=>csvEscape(p[k])).join(','));
+ const blob=new Blob(['\\uFEFF'+[headers.join(','),...rows].join('\\r\\n')],{type:'text/csv;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='catalogo-le-bonta-italiane.csv';a.click();URL.revokeObjectURL(url);
+}
+function parseCsv(text){
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell='';}else if(c==='\\n'){row.push(cell);rows.push(row);row=[];cell='';}else if(c!=='\\r')cell+=c;}
+ row.push(cell);if(row.length>1||row[0])rows.push(row);
+ const headers=(rows.shift()||[]).map(x=>x.replace(/^\\uFEFF/,'').trim());
+ return rows.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??''])));
+}
+async function importProductsCsv(file){
+ const text=await file.text(),rows=parseCsv(text);
+ if(!rows.length)throw new Error('Il CSV non contiene righe prodotto.');
+ let added=0,updated=0;
+ for(const row of rows){
+  const name=String(row.name||'').trim(),category=String(row.category||'').trim();
+  if(!name||!category||!categoryBySlug(category))continue;
+  const id=String(row.id||'').trim()||category+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+  const old=allProducts().find(p=>p.id===id);
+  const p={...(old||{}),id,name,category,price:String(row.price||''),salePrice:String(row.salePrice||''),formatLabel:String(row.formatLabel||'Formato'),format:String(row.format||''),compatibilityLabel:String(row.compatibilityLabel||'Compatibilità'),compatibility:String(row.compatibility||''),published:String(row.published||'').toLowerCase()==='true',image:String(row.image||old?.image||''),description:String(row.description||'')};
+  if(old){for(const k of Object.keys(catalog.products))catalog.products[k]=(catalog.products[k]||[]).filter(x=>x.id!==id);updated++;}else added++;
+  catalog.products[category]=catalog.products[category]||[];catalog.products[category].push(p);
+ }
+ await persistCatalog();updateCounts();openView('products');msg('Import CSV completato: '+added+' nuovi prodotti, '+updated+' aggiornati. Salvati come bozza privata.','warn');
+}
+function bindProductImportExport(){
+ const exp=$('exportProductsCsv'),imp=$('importProductsCsv'),file=$('productCsvFile');
+ if(exp)exp.onclick=exportProductsCsv;
+ if(imp&&file)imp.onclick=()=>file.click();
+ if(file)file.onchange=async()=>{const f=file.files?.[0];if(!f)return;try{await importProductsCsv(f);}catch(e){alert('Importazione non riuscita: '+e.message);}finally{file.value='';}};
 }
 
 function renderCategories(q=''){
