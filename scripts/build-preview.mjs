@@ -53,9 +53,13 @@ for (const rel of ['index.html', 'business/index.html']) {
 }
 const homeHtml = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 const adminHtml = fs.readFileSync(path.join(out, 'business/index.html'), 'utf8');
-const catalogMatch = homeHtml.match(/<script\\b[^>]*id=["']catalog-data["'][^>]*>([\\s\\S]*?)<\\/script>/i);
-if (!catalogMatch) throw new Error('Preview validation failed: original catalog data block is missing.');
-const originalCatalog = JSON.parse(catalogMatch[1]);
+const catalogMarkerAt = homeHtml.indexOf('id="catalog-data"');
+const catalogOpenEnd = catalogMarkerAt < 0 ? -1 : homeHtml.indexOf('>', catalogMarkerAt);
+const catalogClose = catalogOpenEnd < 0 ? -1 : homeHtml.indexOf('</script>', catalogOpenEnd);
+if (catalogMarkerAt < 0 || catalogOpenEnd < 0 || catalogClose < 0) {
+  throw new Error('Preview validation failed: original catalog data block is missing.');
+}
+const originalCatalog = JSON.parse(homeHtml.slice(catalogOpenEnd + 1, catalogClose));
 const originalAssetCount = Object.keys(originalCatalog.assets || {}).length;
 if (originalAssetCount < 60) throw new Error('Preview validation failed: original image assets are incomplete.');
 const requiredAdminFeatures = [
