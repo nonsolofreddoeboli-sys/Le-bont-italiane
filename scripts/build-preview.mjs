@@ -51,4 +51,35 @@ for (const rel of ['index.html', 'business/index.html']) {
     new vm.Script(match[2], { filename: rel + ':inline-' + (++scriptIndex) });
   }
 }
+const homeHtml = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+const adminHtml = fs.readFileSync(path.join(out, 'business/index.html'), 'utf8');
+const catalogMatch = homeHtml.match(/<script\\b[^>]*id=["']catalog-data["'][^>]*>([\\s\\S]*?)<\\/script>/i);
+if (!catalogMatch) throw new Error('Preview validation failed: original catalog data block is missing.');
+const originalCatalog = JSON.parse(catalogMatch[1]);
+const originalAssetCount = Object.keys(originalCatalog.assets || {}).length;
+if (originalAssetCount < 60) throw new Error('Preview validation failed: original image assets are incomplete.');
+const requiredAdminFeatures = [
+  'db.auth.signInWithPassword',
+  'app_metadata?.lbi_admin!==true',
+  'save_catalog_draft',
+  'publish_catalog_draft',
+  'restore_catalog_version',
+  'site_content_drafts',
+  'site_content_versions',
+  'site_analytics_events',
+  'analyticsRange',
+  'catalog-assets'
+];
+for (const feature of requiredAdminFeatures) {
+  if (!adminHtml.includes(feature)) throw new Error('Preview validation failed: missing admin feature ' + feature);
+}
+for (const rel of ['index.html', 'business/index.html']) {
+  const html = fs.readFileSync(path.join(out, rel), 'utf8');
+  if (!/<meta[^>]+name=["']robots["'][^>]+content=["']noindex,nofollow,noarchive["']/i.test(html)) {
+    throw new Error('Preview validation failed: noindex protection missing from ' + rel);
+  }
+}
+if (adminHtml.includes('service_role') || adminHtml.includes('SUPABASE_SERVICE_ROLE_KEY')) {
+  throw new Error('Preview validation failed: privileged Supabase credential reference found in admin client.');
+}
 console.log('Preview build generated for isolated Supabase project.');
