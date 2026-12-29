@@ -80,6 +80,7 @@ const requiredAdminFeatures = [
   'openImageCompare',
   'originalImages',
   'restoreOriginal',
+  'archiveAllCurrentPhotos',
   'exportFullBackup',
   'importFullBackup',
   'exportProductsXlsx',
