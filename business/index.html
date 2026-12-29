@@ -641,13 +641,14 @@ async function exportFullBackup(){
   manifest.productImages.push(entry);
  }
  for(const p of Object.values(snapshot.products||{}).flat())if(p){p.image='';p.originalImages=[];}
- zip.file('catalog.json',JSON.stringify(snapshot,null,2));zip.file('manifest.json',JSON.stringify(manifest,null,2));
+ zip.file('catalog.json',JSON.stringify(snapshot,null,2));zip.file('embedded-assets.json',JSON.stringify(assets||{}));zip.file('manifest.json',JSON.stringify(manifest,null,2));
  const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:5}}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='backup-le-bonta-italiane-'+new Date().toISOString().slice(0,10)+'.zip';a.click();URL.revokeObjectURL(url);
  msg('Backup creato. Include catalogo, foto correnti e originali disponibili.','');
 }
 async function importFullBackup(file){
  if(!window.JSZip)throw new Error('Libreria ZIP non caricata.');if(!confirm('Il backup sostituirà i dati correnti della bozza di sviluppo. Non modifica la produzione. Continuare?'))return;
  const zip=await JSZip.loadAsync(file),catFile=zip.file('catalog.json'),manifestFile=zip.file('manifest.json');if(!catFile||!manifestFile)throw new Error('Archivio non valido: catalog.json o manifest.json mancanti.');
+ const embeddedAssets=zip.file('embedded-assets.json');if(embeddedAssets)assets=JSON.parse(await embeddedAssets.async('string'));
  const restored=JSON.parse(await catFile.async('string')),manifest=JSON.parse(await manifestFile.async('string'));
  for(const entry of manifest.productImages||[]){const p=Object.values(restored.products||{}).flat().find(x=>x.id===entry.id);if(!p)continue;
   if(entry.currentFile&&zip.file(entry.currentFile)){const blob=await zip.file(entry.currentFile).async('blob'),path='products/backup/'+p.id+'-'+Date.now()+'.'+(blob.type==='image/png'?'png':'jpg'),{error}=await db.storage.from('catalog-assets').upload(path,blob,{upsert:true,contentType:blob.type||'image/png'});if(error)throw error;p.image=db.storage.from('catalog-assets').getPublicUrl(path).data.publicUrl;}
