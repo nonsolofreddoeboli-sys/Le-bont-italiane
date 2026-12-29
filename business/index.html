@@ -365,22 +365,8 @@ function parseCsv(text){
  const headers=(rows.shift()||[]).map(x=>x.replace(/^\uFEFF/,'').trim());
  return rows.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??''])));
 }
-async function importProductsCsv(file){
- const text=await file.text(),rows=parseCsv(text);
- if(!rows.length)throw new Error('Il CSV non contiene righe prodotto.');
- let added=0,updated=0;
- for(const row of rows){
-  const name=String(row.name||'').trim(),category=String(row.category||'').trim();
-  if(!name||!category||!categoryBySlug(category))continue;
-  const id=String(row.id||'').trim()||category+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
-  const old=allProducts().find(p=>p.id===id);
-  const p={...(old||{}),id,name,brand:String(row.brand||''),category,price:String(row.price||''),salePrice:String(row.salePrice||''),formatLabel:String(row.formatLabel||'Formato'),format:String(row.format||''),compatibilityLabel:String(row.compatibilityLabel||'Compatibilità'),compatibility:String(row.compatibility||''),published:String(row.published||'').toLowerCase()==='true',image:String(row.image||old?.image||''),description:String(row.description||'')};
-  if(old){for(const k of Object.keys(catalog.products))catalog.products[k]=(catalog.products[k]||[]).filter(x=>x.id!==id);updated++;}else added++;
-  catalog.products[category]=catalog.products[category]||[];catalog.products[category].push(p);
- }
- if(!added&&!updated)throw new Error('Nessuna riga valida: verifica le colonne name e category e gli slug delle categorie.');
- await persistCatalog();updateCounts();openView('products');msg('Import CSV completato: '+added+' nuovi prodotti, '+updated+' aggiornati. Salvati come bozza privata.','warn');
-}
+async function importProductsCsv(file){const rows=parseCsv(await file.text());await importProductsRows(rows);}
+
 function bindProductImportExport(){
  const exp=$('exportProductsCsv'),imp=$('importProductsCsv'),file=$('productCsvFile');
  if(exp)exp.onclick=exportProductsCsv;
@@ -715,7 +701,7 @@ async function checkSession(){
 }
 $('quickMenu').onchange=e=>{if(e.target.value){openView(e.target.value);if(e.target.value==='settings')bindSettings();e.target.value='';}};
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openView(b.dataset.open);if(b.dataset.open==='settings')bindSettings();});
-$('backBtn').onclick=()=>{$('workspace').classList.add('hidden');$('dashboard').classList.remove('hidden');$('publishInfo').classList.remove('hidden');};
+$('backBtn').onclick=()=>{$('workspace').classList.add('hidden');$('dashboard').classList.remove('hidden');$('smartDashboard').classList.remove('hidden');$('publishInfo').classList.remove('hidden');renderSmartDashboard();};
 $('addBtn').onclick=()=>{if(currentView==='categories')editCategory('');if(currentView==='products')editProduct('');if(currentView==='offers')editOffer(-1);if(currentView==='boxes')editBox(-1);};
 $('draftBtn').onclick=$('draftBtn2').onclick=saveDraft;
 $('publishBtn').onclick=$('publishBtn2').onclick=publish;
