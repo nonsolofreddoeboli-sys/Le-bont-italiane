@@ -451,7 +451,19 @@ $('password').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 $('email').addEventListener('keydown',e=>{if(e.key==='Enter')$('password').focus()});
 $('togglePassword').onclick=()=>{const p=$('password'),show=p.type==='password';p.type=show?'text':'password';$('togglePassword').textContent=show?'Nascondi':'Mostra';$('togglePassword').setAttribute('aria-label',show?'Nascondi password':'Mostra password');};
 $('clearLogin').onclick=()=>{$('email').value='';$('password').value='';$('loginStatus').textContent='Campi puliti. Inserisci email e password.';$('loginStatus').className='status';$('email').focus();};
-async function checkSession(){try{const {data:{session},error}=await db.auth.getSession();if(error)throw error;if(session&&session.user.app_metadata?.lbi_admin===true){showApp(session.user);}try{await loadData()}catch(e){msg('Accesso effettuato, ma il catalogo non si carica: '+e.message,'err');}}}catch(e){$('loginStatus').textContent='Non riesco a verificare la sessione. Ricarica la pagina e riprova.';$('loginStatus').className='status err';}}
+async function checkSession(){
+ try{
+  const {data:{session},error}=await db.auth.getSession();
+  if(error)throw error;
+  if(session&&session.user.app_metadata?.lbi_admin===true){
+   showApp(session.user);
+   try{await loadData()}catch(e){msg('Accesso effettuato, ma il catalogo non si carica: '+e.message,'err');}
+  }else if(session){await db.auth.signOut();}
+ }catch(e){
+  $('loginStatus').textContent='Non riesco a verificare la sessione. Ricarica la pagina e riprova.';
+  $('loginStatus').className='status err';
+ }
+}
 $('quickMenu').onchange=e=>{if(e.target.value){openView(e.target.value);if(e.target.value==='settings')bindSettings();e.target.value='';}};
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openView(b.dataset.open);if(b.dataset.open==='settings')bindSettings();});
 $('backBtn').onclick=()=>{$('workspace').classList.add('hidden');$('dashboard').classList.remove('hidden');$('publishInfo').classList.remove('hidden');};
