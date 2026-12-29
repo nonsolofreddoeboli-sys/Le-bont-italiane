@@ -34,7 +34,7 @@ for (const rel of ['index.html', 'business/index.html']) {
   if (!fs.existsSync(file)) continue;
   let html = fs.readFileSync(file, 'utf8');
   html = html.replace(/<meta[^>]+name=["']robots["'][^>]*>/ig, '');
-  html = html.replace('</head>', '<meta name="robots" content="noindex,nofollow,noarchive">\\n</head>');
+  html = html.replace('</head>', '<meta name="robots" content="noindex,nofollow,noarchive">\n</head>');
   fs.writeFileSync(file, html);
 }
 console.log('Preview build generated for isolated Supabase project.');
