@@ -182,50 +182,78 @@ function openView(view){
 
 async function renderAnalytics(){
  const tools=$('viewTools'),list=$('viewList');
- tools.innerHTML='<div class="analytics-controls"><label for="analyticsRange" class="muted">Periodo</label><select id="analyticsRange"><option value="1">Oggi</option><option value="7">Ultimi 7 giorni</option><option value="30" selected>Ultimi 30 giorni</option><option value="90">Ultimi 90 giorni</option></select><button type="button" id="analyticsRefresh">Aggiorna</button></div>';
+ tools.innerHTML='<div class="analytics-controls"><label for="analyticsRange" class="muted">Periodo grafico</label><select id="analyticsRange"><option value="1">Oggi</option><option value="7">Ultimi 7 giorni</option><option value="30" selected>Ultimi 30 giorni</option><option value="90">Ultimi 90 giorni</option></select><button type="button" id="analyticsRefresh">Aggiorna</button></div>';
  list.innerHTML='<div class="empty">Caricamento statistiche reali…</div>';
- const load=async()=>{
-  const days=Number($('analyticsRange').value||30);
-  const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-(days-1));
-  const {data,error}=await db.from('site_analytics_events')
-   .select('created_at,visitor_id,session_id,page_path,referrer_host,device_type,browser')
-   .gte('created_at',start.toISOString()).order('created_at',{ascending:true}).limit(10000);
-  if(error){list.innerHTML='<div class="status err">Non riesco a leggere le statistiche: '+esc(error.message)+'. Verifica di essere entrato con un account amministratore.</div>';return;}
-  const rows=data||[];
-  const unique=new Set(rows.map(x=>x.visitor_id)).size;
-  const pages=new Map(),sources=new Map(),devices=new Map(),browsers=new Map(),daily=new Map();
-  rows.forEach(x=>{
-   pages.set(x.page_path,(pages.get(x.page_path)||0)+1);
-   const source=x.referrer_host||'Accesso diretto';
-   sources.set(source,(sources.get(source)||0)+1);
-   devices.set(x.device_type,(devices.get(x.device_type)||0)+1);
-   browsers.set(x.browser,(browsers.get(x.browser)||0)+1);
-   const day=new Date(x.created_at).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'});
-   daily.set(day,(daily.get(day)||0)+1);
-  });
-  const top=(map)=>[...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6);
-  const max=Math.max(1,...daily.values());
-  const chart=[...daily.entries()].slice(-Math.min(days,30));
-  const chartHtml=chart.length?chart.map(([day,n])=>'<div class="analytics-day" title="'+esc(day+': '+n+' visite')+'"><div class="analytics-bar" style="height:'+Math.max(3,Math.round(n/max*112))+'px"></div><small>'+esc(day)+'</small></div>').join(''):'<div class="empty">Ancora nessuna visita registrata nel periodo.</div>';
-  const lines=(arr)=>arr.length?arr.map(([k,v])=>'<div class="analytics-line"><span>'+esc(k)+'</span><strong>'+v+'</strong></div>').join(''):'<div class="muted">Nessun dato disponibile</div>';
-  list.innerHTML=
-   '<div class="analytics-grid">'+
-    '<div class="analytics-stat"><small>Visite / pagine viste</small><strong>'+rows.length.toLocaleString('it-IT')+'</strong></div>'+
-    '<div class="analytics-stat"><small>Visitatori unici stimati</small><strong>'+unique.toLocaleString('it-IT')+'</strong></div>'+
-    '<div class="analytics-stat"><small>Pagine consultate</small><strong>'+pages.size.toLocaleString('it-IT')+'</strong></div>'+
-   '</div>'+
-   '<div class="panel" style="margin:0"><div class="panel-head"><h2>Andamento visite</h2><span class="eyebrow">Per giorno</span></div><div class="analytics-chart">'+chartHtml+'</div></div>'+
-   '<div class="analytics-columns">'+
-    '<div class="panel" style="margin:0"><h2>Pagine più visitate</h2><div class="analytics-list">'+lines(top(pages))+'</div></div>'+
-    '<div class="panel" style="margin:0"><h2>Provenienza</h2><div class="analytics-list">'+lines(top(sources))+'</div></div>'+
-    '<div class="panel" style="margin:0"><h2>Dispositivi</h2><div class="analytics-list">'+lines(top(devices))+'</div></div>'+
-    '<div class="panel" style="margin:0"><h2>Browser</h2><div class="analytics-list">'+lines(top(browsers))+'</div></div>'+
-   '</div>'+
-   '<p class="analytics-note">I dati iniziano dal momento in cui il monitoraggio viene pubblicato. Il conteggio dei visitatori è una stima basata sulla sessione del browser; non vengono raccolti indirizzi IP, nomi o email. Il sistema rispetta l’impostazione “Do Not Track” del browser. I risultati sono limitati agli ultimi 10.000 eventi del periodo selezionato.</p>';
- };
- $('analyticsRange').onchange=load;
- $('analyticsRefresh').onclick=load;
- await load();
+ const today=new Date();today.setHours(0,0,0,0);
+ const queryStart=new Date(today);queryStart.setDate(queryStart.getDate()-179);
+ const {data,error}=await db.from('site_analytics_events')
+  .select('created_at,visitor_id,session_id,page_path,referrer_host,device_type,browser')
+  .gte('created_at',queryStart.toISOString()).order('created_at',{ascending:true}).limit(10000);
+ if(error){list.innerHTML='<div class="status err">Non riesco a leggere le statistiche: '+esc(error.message)+'. Verifica di essere entrato con un account amministratore.</div>';return;}
+ const rows=data||[];
+ const timestamp=x=>new Date(x.created_at).getTime();
+ const countSince=days=>rows.filter(x=>timestamp(x)>=today.getTime()-(days-1)*86400000);
+ const todayRows=countSince(1);
+ const yesterdayStart=today.getTime()-86400000;
+ const yesterdayRows=rows.filter(x=>timestamp(x)>=yesterdayStart&&timestamp(x)<today.getTime());
+ const last7=countSince(7),previous7=rows.filter(x=>timestamp(x)>=today.getTime()-13*86400000&&timestamp(x)<today.getTime()-6*86400000);
+ const last30=countSince(30),previous30=rows.filter(x=>timestamp(x)>=today.getTime()-59*86400000&&timestamp(x)<today.getTime()-29*86400000);
+ const unique30=new Set(last30.map(x=>x.visitor_id)).size;
+ const percent=(current,previous)=>previous===0?(current===0?'—':'Nuovo'):(Math.round((current-previous)/previous*100)>0?'+':'')+Math.round((current-previous)/previous*100)+'%';
+ const days=Number($('analyticsRange').value||30);
+ const selected=countSince(days);
+ const pages=new Map(),sources=new Map(),devices=new Map(),browsers=new Map();
+ selected.forEach(x=>{
+  pages.set(x.page_path,(pages.get(x.page_path)||0)+1);
+  const source=x.referrer_host||'Accesso diretto';
+  sources.set(source,(sources.get(source)||0)+1);
+  devices.set(x.device_type,(devices.get(x.device_type)||0)+1);
+  browsers.set(x.browser,(browsers.get(x.browser)||0)+1);
+ });
+ const top=map=>[...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6);
+ const chart=[];
+ if(days<=30){
+  for(let offset=days-1;offset>=0;offset--){
+   const day=new Date(today);day.setDate(day.getDate()-offset);
+   const from=day.getTime(),to=from+86400000;
+   const n=selected.filter(x=>timestamp(x)>=from&&timestamp(x)<to).length;
+   chart.push({label:day.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'}),value:n});
+  }
+ }else{
+  const first=new Date(today);first.setDate(first.getDate()-89);
+  const monday=new Date(first);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));monday.setHours(0,0,0,0);
+  for(let i=0;i<13;i++){
+   const from=new Date(monday);from.setDate(from.getDate()+i*7);
+   const to=new Date(from);to.setDate(to.getDate()+7);
+   const n=selected.filter(x=>timestamp(x)>=from.getTime()&&timestamp(x)<to.getTime()).length;
+   chart.push({label:from.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'}),value:n});
+  }
+ }
+ const max=Math.max(1,...chart.map(x=>x.value));
+ const chartHtml=chart.map(x=>'<div class="analytics-day" title="'+esc(x.label+': '+x.value+' visite')+'"><div class="analytics-bar" style="height:'+Math.max(3,Math.round(x.value/max*112))+'px"></div><small>'+esc(x.label)+'</small></div>').join('');
+ const lines=arr=>arr.length?arr.map(([k,v])=>'<div class="analytics-line"><span>'+esc(k)+'</span><strong>'+v+'</strong></div>').join(''):'<div class="muted">Nessun dato disponibile</div>';
+ const stat=(label,value)=>'<div class="analytics-stat"><small>'+label+'</small><strong>'+value+'</strong></div>';
+ list.innerHTML=
+  '<div class="analytics-grid">'+
+   stat('Visite oggi',todayRows.length.toLocaleString('it-IT'))+
+   stat('Visite ieri',yesterdayRows.length.toLocaleString('it-IT'))+
+   stat('Visitatori unici · 30 gg',unique30.toLocaleString('it-IT'))+
+   stat('Pagine viste · 30 gg',last30.length.toLocaleString('it-IT'))+
+   stat('Visite · ultimi 7 gg',last7.length.toLocaleString('it-IT'))+
+   stat('Visite · ultimi 30 gg',last30.length.toLocaleString('it-IT'))+
+   stat('Variazione 7 gg vs periodo precedente',percent(last7.length,previous7.length))+
+   stat('Variazione 30 gg vs periodo precedente',percent(last30.length,previous30.length))+
+  '</div>'+
+  '<div class="panel" style="margin:0"><div class="panel-head"><h2>Andamento visite</h2><span class="eyebrow">'+(days>30?'Per settimana':'Per giorno')+'</span></div><div class="analytics-chart">'+(chart.length?chartHtml:'<div class="empty">Ancora nessuna visita registrata nel periodo.</div>')+'</div></div>'+
+  '<div class="analytics-columns">'+
+   '<div class="panel" style="margin:0"><h2>Pagine più visitate</h2><div class="analytics-list">'+lines(top(pages))+'</div></div>'+
+   '<div class="panel" style="margin:0"><h2>Provenienza</h2><div class="analytics-list">'+lines(top(sources))+'</div></div>'+
+   '<div class="panel" style="margin:0"><h2>Dispositivi</h2><div class="analytics-list">'+lines(top(devices))+'</div></div>'+
+   '<div class="panel" style="margin:0"><h2>Browser</h2><div class="analytics-list">'+lines(top(browsers))+'</div></div>'+
+  '</div>'+
+  '<p class="analytics-note">I dati sono reali e iniziano dal momento in cui il monitoraggio è attivo. I visitatori unici sono una stima basata sull’identificativo anonimo disponibile nella sessione del browser. Non vengono raccolti indirizzi IP, nomi o email. Il sistema rispetta l’impostazione “Do Not Track”. I risultati sono limitati agli ultimi 10.000 eventi degli ultimi 180 giorni.</p>';
+ $('analyticsRange').onchange=renderAnalytics;
+ $('analyticsRefresh').onclick=renderAnalytics;
 }
 
 
