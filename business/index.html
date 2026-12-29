@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#173b2b"><title>Gestionale | Le Bontà Italiane</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/supabase-config.js"></script>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d2b22;background:#f4f6f2;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:700;background:#1e6845;color:white}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#e8efe9;color:#214a34}.danger{background:#fff0ef;color:#9c3434}.top{height:76px;background:#fff;border-bottom:1px solid #e1e8e1;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100vw - 1160px)/2));position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:#173b2b;font-weight:850;letter-spacing:-.4px}.brand-mark{width:42px;height:42px;border-radius:13px;background:#173b2b;color:#fff;display:grid;place-items:center;font-size:22px}.brand small{display:block;font-size:10px;letter-spacing:1.3px;color:#6d7d70;font-weight:700}.top-right{display:flex;align-items:center;gap:12px}.home-link{font-size:13px;color:#47614e;text-decoration:none;font-weight:700}.menu-select{min-width:185px;border:1px solid #d8e2d9;background:#f8faf7;border-radius:10px;padding:11px 13px;color:#214a34;font-weight:700}.wrap{max-width:1160px;margin:28px auto;padding:0 18px}.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#6d806f;font-weight:800}.welcome h1{font-size:clamp(25px,4vw,34px);margin:6px 0 5px;letter-spacing:-1px;color:#173b2b}.muted{color:#6c7b70;font-size:14px;line-height:1.5}.status{padding:12px 14px;background:#edf4ee;color:#315a3e;border-radius:11px;margin:14px 0;font-size:13px}.status.err{background:#fff0ef;color:#8d2d2d}.status.warn{background:#fff7e7;color:#80591b}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.tile,.panel{background:#fff;border:1px solid #e1e8e1;border-radius:16px;padding:20px;box-shadow:0 3px 14px #173b2b08}.tile{min-height:172px;display:flex;flex-direction:column;align-items:flex-start}.tile-icon{width:42px;height:42px;background:#edf4ee;border-radius:12px;display:grid;place-items:center;font-size:21px}.tile h2{font-size:17px;margin:13px 0 4px}.tile p{font-size:13px;color:#738075;margin:0 0 15px;flex:1}.tile button{width:100%}.panel{margin-top:18px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel h2{font-size:20px;margin:0}.actions{display:flex;gap:8px;flex-wrap:wrap}.list{display:grid;gap:9px}.item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #e7ece7;border-radius:12px}.item-main{min-width:0;flex:1}.item strong{display:block;font-size:14px}.item small{display:block;color:#778379;margin-top:3px;font-size:12px}.item button{padding:8px 12px;font-size:12px}.item-photo{width:44px;height:44px;border-radius:9px;background:#eef2ee;display:grid;place-items:center;color:#718174;overflow:hidden;flex:none}.item-photo img{width:100%;height:100%;object-fit:cover}.search{width:100%;max-width:320px;border:1px solid #dce5dd;border-radius:10px;padding:11px 13px;background:#fbfcfa}.hidden{display:none!important}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field label{display:block;font-size:12px;font-weight:800;color:#425448;margin:0 0 6px}.field input,.field textarea,.field select{width:100%;border:1px solid #dce5dd;border-radius:10px;padding:11px 12px;background:#fbfcfa;color:#24352a}.field textarea{min-height:90px;resize:vertical}.field.full{grid-column:1/-1}.modal-back{position:fixed;inset:0;background:#10221788;display:grid;place-items:center;padding:16px;z-index:20}.modal{background:white;width:min(620px,100%);max-height:90vh;overflow:auto;border-radius:18px;padding:22px;box-shadow:0 18px 80px #0003}.modal h2{margin:0 0 18px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.preview{background:#f6f8f5;border:1px solid #e3eae3;border-radius:13px;padding:17px;margin-top:14px}.preview h3{margin:0 0 6px}.empty{padding:25px;text-align:center;color:#718075;background:#f8faf7;border-radius:12px}.user-row{padding:13px;border:1px solid #e7ece7;border-radius:11px;margin:8px 0;font-weight:650}.user-row small{display:block;color:#78847a;font-weight:400;margin-top:3px}
 @media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome{align-items:flex-start;flex-direction:column}.top{padding:0 14px}.brand small{display:none}.menu-select{min-width:145px;max-width:48vw}.home-link{display:none}.wrap{margin:20px auto;padding:0 13px}.tile{padding:15px;min-height:165px}.tile h2{font-size:15px}.tile p{font-size:12px}.panel{padding:15px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
@@ -86,7 +87,7 @@ button,.menu-select,.field input,.field select{min-height:46px}
   <div class="login-actions" style="margin-top:16px"><button id="loginBtn" type="button">Accedi al gestionale</button><button id="clearLogin" type="button" class="secondary">Pulisci</button></div><div id="loginStatus" class="status" role="status" aria-live="polite">Inserisci email e password dell’account autorizzato.</div>
  </section>
  <section id="app" class="hidden">
-  <div class="welcome"><div><div class="eyebrow">Area di amministrazione</div><h1>Buongiorno, benvenuto!</h1><p class="muted">Organizza il catalogo, prepara le modifiche e pubblica tutto quando sei pronto.</p></div><div class="actions"><button class="secondary" id="draftBtn">Salva modifiche</button><button id="publishBtn">Salva sul gestionale</button></div></div>
+  <div class="welcome"><div><div class="eyebrow">Area di amministrazione</div><h1>Buongiorno, benvenuto!</h1><p class="muted">Organizza il catalogo, prepara le modifiche e pubblica tutto quando sei pronto.</p></div><div class="actions"><button class="secondary" id="draftBtn">Salva modifiche</button><button id="publishBtn">Pubblica bozza</button></div></div>
   <div id="globalStatus" class="status">Caricamento catalogo…</div>
   <div class="cards" id="dashboard">
    <article class="tile"><span class="tile-icon">▦</span><h2>Categorie</h2><p id="categoryCount">Gestisci categorie e sottocategorie</p><button data-open="categories">Visualizza categorie</button></article>
@@ -102,15 +103,15 @@ button,.menu-select,.field input,.field select{min-height:46px}
    <div class="panel-head"><div><div class="eyebrow">Gestione contenuti</div><h2 id="viewTitle">Categorie</h2></div><div class="actions"><button class="secondary" id="backBtn">← Pannello</button><button id="addBtn">＋ Aggiungi</button></div></div>
    <div id="viewTools" style="margin-bottom:13px"></div><div id="viewList" class="list"></div>
   </section>
-  <section class="panel" id="publishInfo"><div class="panel-head"><h2>Pubblicazione</h2><span class="eyebrow">Un solo comando</span></div><p class="muted">Puoi preparare le modifiche e salvarle come bozza sul dispositivo. Quando hai finito, premi <b>Pubblica tutto</b>: categorie, prodotti e offerte vengono inviati insieme a Supabase.</p><div class="actions"><button class="secondary" id="draftBtn2">Salva modifiche</button><button id="publishBtn2">Salva sul gestionale</button></div></section>
+  <section class="panel" id="publishInfo"><div class="panel-head"><h2>Pubblicazione</h2><span class="eyebrow">Un solo comando</span></div><p class="muted">Puoi preparare le modifiche e salvarle come bozza sul dispositivo. Quando hai finito, premi <b>Pubblica tutto</b>: categorie, prodotti e offerte vengono inviati insieme a Supabase.</p><div class="actions"><button class="secondary" id="draftBtn2">Salva modifiche</button><button id="publishBtn2">Pubblica bozza</button></div></section>
  </section>
 </main>
 <div id="modalRoot"></div>
 <script>
-const SUPABASE_URL='https://plkxxumxakkiopzngccz.supabase.co';
-const SUPABASE_KEY='sb_publishable_LZtYXRnLbyfA_dIdB3Jgig_Vb_UWmod';
-const ADMINS=['nonsolofreddoeboli@gmail.com','carmine.diperna226@gmail.com'];
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_CONFIG=window.LBI_SUPABASE_CONFIG;
+if(!SUPABASE_CONFIG?.url||!SUPABASE_CONFIG?.publishableKey)throw new Error('Configurazione Supabase mancante: connessione bloccata.');
+const db=window.supabase.createClient(SUPABASE_CONFIG.url,SUPABASE_CONFIG.publishableKey);
+let currentUser=null,activeDraftId=null;
 const $=id=>document.getElementById(id);
 let catalog={categories:[],products:{},settings:{}},assets={},sourceCatalog=null,currentView='',activeEdit=null,contentFilter='published';
 const productTotal=()=>Object.values(catalog.products||{}).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);
@@ -123,7 +124,7 @@ function orderedCategories(){const all=[...(catalog.categories||[])],byParent=ne
 function categoryDepth(slug){let d=0,c=categoryBySlug(slug),seen=new Set();while(c?.parentSlug&&!seen.has(c.slug)){seen.add(c.slug);d++;c=categoryBySlug(c.parentSlug);}return d;}
 function categoryOptions(selected=''){return orderedCategories().map(c=>'<option value="'+esc(c.slug)+'" '+(c.slug===selected?'selected':'')+'>'+esc(categoryPath(c))+'</option>').join('');}
 function categoryChildren(slug){return catalog.categories.filter(c=>c.parentSlug===slug);}
-function showApp(user){$('login').classList.add('hidden');$('app').classList.remove('hidden');}
+function showApp(user){currentUser=user;$('login').classList.add('hidden');$('app').classList.remove('hidden');}
 function imageFor(path){if(!path)return '';return assets[path]||path;}
 async function loadOriginal(){
  if(sourceCatalog)return sourceCatalog;
@@ -147,12 +148,16 @@ async function loadAssets(){
  catch(e){assets={};}
 }
 async function loadData(){
+ activeDraftId=null;
  await loadAssets();
  msg('Recupero catalogo originale…');
  const {data,error}=await db.from('site_content').select('*').eq('id',true).maybeSingle();
  if(error)throw error;
  if(data){catalog={categories:data.categories||[],products:data.products||{},settings:data.settings||{}};catalog.settings.categoryOrderMode=catalog.settings.categoryOrderMode||'manual';catalog.categories.forEach((c,i)=>{if(c.sortOrder===undefined)c.sortOrder=i;if(c.parentSlug===undefined)c.parentSlug='';});msg('Catalogo caricato dal database. Puoi modificare e pubblicare le nuove versioni.');}
  else {catalog=await loadOriginal();msg('Catalogo originale importato in anteprima: '+catalog.categories.length+' categorie e '+productTotal()+' prodotti. Premi “Pubblica tutto” per caricarli nel database.','warn');}
+ const {data:draft,error:draftError}=await db.from('site_content_drafts').select('id,content').eq('status','draft').order('updated_at',{ascending:false}).limit(1).maybeSingle();
+ if(draftError)throw draftError;
+ if(draft?.content){activeDraftId=draft.id;catalog=draft.content;msg('Bozza privata ripristinata. Le modifiche non sono pubbliche.','warn');}
  const draft=localStorage.getItem('lbi-business-draft');
  if(draft){try{const parsed=JSON.parse(draft);if(parsed&&parsed.categories&&parsed.products){catalog=parsed;msg('Bozza locale ripristinata. Controlla le modifiche prima di pubblicare.','warn')}}catch{}}
  updateCounts();
@@ -167,7 +172,7 @@ function openView(view){
   $('showPublished').onclick=()=>{contentFilter='published';openView(view);};
   $('showDrafts').onclick=()=>{contentFilter='draft';openView(view);};
  }
- if(view==='users'){$('addBtn').classList.add('hidden');$('viewList').innerHTML=ADMINS.map(e=>'<div class="user-row">'+esc(e)+'<small>Amministratore autorizzato</small></div>').join('');return;}
+ if(view==='users'){$('addBtn').classList.add('hidden');$('viewList').innerHTML=currentUser?'<div class="user-row">'+esc(currentUser.email||'Account di test')+'<small>Account autenticato nell’ambiente di sviluppo</small></div>':'<div class="empty">Nessun account amministratore autenticato.</div>';return;}
  if(view==='analytics'){$('addBtn').classList.add('hidden');renderAnalytics();return;}
  if(view==='settings'){$('addBtn').classList.add('hidden');$('viewList').innerHTML=settingsForm();return;}
  if(view==='categories')renderCategories();if(view==='products')renderProducts();if(view==='offers')renderOffers();if(view==='boxes')renderBoxes();if(view==='media')renderMedia();
@@ -349,9 +354,23 @@ function editOffer(i){
 }
 function settingsForm(){const s=catalog.settings||{};return '<div class="preview"><strong>Testi della presentazione</strong><p class="muted">Questi testi compaiono nella pagina del sito. I campi SEO qui sotto sono invece pensati per il titolo e la descrizione mostrati nei risultati di ricerca, quando Google li utilizza.</p></div><div class="form-grid"><div class="field"><label>Titolo SEO per Google</label><input id="sSeoTitle" value="'+esc(s.seoTitle||'Le Bontà Italiane | Cialde, capsule, vini, liquori, panettoni e pellet')+'"></div><div class="field full"><label>Descrizione SEO per Google</label><textarea id="sSeoDescription">'+esc(s.seoDescription||'Scopri Le Bontà Italiane: cialde e capsule di caffè, macchine da caffè, vini, liquori, panettoni Fiasconaro e pellet. Consulta il catalogo e chiedi informazioni su WhatsApp.')+'</textarea></div><div class="field"><label>Nome sito</label><input id="sName" value="'+esc(s.siteName||'Le Bontà Italiane')+'"></div><div class="field"><label>Sottotitolo</label><input id="sTag" value="'+esc(s.tagline||'')+'"></div><div class="field"><label>WhatsApp</label><input id="sWhats" value="'+esc(s.whatsapp||'')+'"></div><div class="field"><label>Titolo offerte</label><input id="sOfferTitle" value="'+esc(s.offerTitle||'')+'"></div><div class="field full"><label>Testo offerte</label><textarea id="sOfferText">'+esc(s.offerText||'')+'</textarea></div><div class="field"><label>Titolo presentazione</label><input id="sStoryTitle" value="'+esc(s.storyTitle||'')+'"></div><div class="field full"><label>Testo presentazione</label><textarea id="sStoryText">'+esc(s.storyText||'')+'</textarea></div></div><div class="actions" style="margin-top:15px"><button id="saveSettings">Salva impostazioni nella bozza</button></div>';}
 function bindSettings(){const b=$('saveSettings');if(b)b.onclick=()=>{catalog.settings={...catalog.settings,seoTitle:$('sSeoTitle').value.trim(),seoDescription:$('sSeoDescription').value.trim(),siteName:$('sName').value,tagline:$('sTag').value,whatsapp:$('sWhats').value,offerTitle:$('sOfferTitle').value,offerText:$('sOfferText').value,storyTitle:$('sStoryTitle').value,storyText:$('sStoryText').value};saveDraft();msg('Impostazioni aggiornate nella bozza.','warn');};}
-async function persistCatalog(){const {error}=await db.from('site_content').upsert({id:true,categories:catalog.categories,products:catalog.products,settings:catalog.settings,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;localStorage.removeItem('lbi-business-draft');msg('Modifiche salvate nel gestionale e sincronizzate su telefono e PC.');}
-async function saveDraft(){try{await persistCatalog();msg('Bozza salvata nel gestionale. Non è visibile sul sito ufficiale.','warn');}catch(e){msg('Salvataggio non riuscito: '+e.message,'err');}}
-async function publish(){await saveDraft();}
+async function persistCatalog(){
+ const {data,error}=await db.rpc('save_catalog_draft',{p_id:activeDraftId,p_title:'Bozza',p_content:catalog});
+ if(error)throw error;
+ activeDraftId=data;
+ msg('Bozza privata salvata su Supabase sviluppo. Il catalogo pubblico non è stato modificato.','warn');
+}
+async function saveDraft(){try{await persistCatalog();}catch(e){msg('Salvataggio bozza non riuscito: '+e.message,'err');}}
+async function publish(){
+ try{
+  if(!activeDraftId)await persistCatalog();
+  const {data,error}=await db.rpc('publish_catalog_draft',{p_id:activeDraftId});
+  if(error)throw error;
+  activeDraftId=null;
+  msg('Bozza pubblicata nell’ambiente di sviluppo. Versione #'+data+'.','');
+  await loadData();
+ }catch(e){msg('Pubblicazione non riuscita: '+e.message,'err');}
+}
 function loginMessage(error){
  const raw=String(error?.message||'').toLowerCase();
  if(raw.includes('invalid login credentials'))return 'Email o password non corretti. Controlla anche maiuscole e spazi.';
@@ -363,12 +382,12 @@ function loginMessage(error){
 async function doLogin(){
  const btn=$('loginBtn'),email=$('email').value.trim().toLowerCase(),password=$('password').value;
  if(!email||!password){$('loginStatus').textContent='Inserisci sia email sia password.';return;}
- if(!ADMINS.includes(email)){$('loginStatus').textContent='Questa email non è tra gli account amministratore autorizzati.';return;}
  btn.disabled=true;btn.textContent='Accesso in corso…';$('loginStatus').textContent='Verifico le credenziali…';$('loginStatus').className='status';
  try{
   const {data,error}=await db.auth.signInWithPassword({email,password});
   if(error){$('loginStatus').textContent=loginMessage(error);$('loginStatus').className='status err';return;}
   if(!data?.user){$('loginStatus').textContent='Accesso non confermato. Riprova.';$('loginStatus').className='status err';return;}
+  if(data.user.app_metadata?.lbi_admin!==true){await db.auth.signOut();$('loginStatus').textContent='Account autenticato ma non autorizzato come amministratore di test.';$('loginStatus').className='status err';return;}
   $('loginStatus').textContent='Accesso riuscito. Carico il gestionale…';
   showApp(data.user);
   try{await loadData()}catch(e){msg('Accesso effettuato, ma il catalogo non si carica: '+e.message,'err');}
@@ -380,13 +399,13 @@ $('password').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 $('email').addEventListener('keydown',e=>{if(e.key==='Enter')$('password').focus()});
 $('togglePassword').onclick=()=>{const p=$('password'),show=p.type==='password';p.type=show?'text':'password';$('togglePassword').textContent=show?'Nascondi':'Mostra';$('togglePassword').setAttribute('aria-label',show?'Nascondi password':'Mostra password');};
 $('clearLogin').onclick=()=>{$('email').value='';$('password').value='';$('loginStatus').textContent='Campi puliti. Inserisci email e password.';$('loginStatus').className='status';$('email').focus();};
-async function checkSession(){try{const {data:{session},error}=await db.auth.getSession();if(error)throw error;if(session&&ADMINS.includes((session.user.email||'').toLowerCase())){showApp(session.user);try{await loadData()}catch(e){msg('Accesso effettuato, ma il catalogo non si carica: '+e.message,'err');}}}catch(e){$('loginStatus').textContent='Non riesco a verificare la sessione. Ricarica la pagina e riprova.';$('loginStatus').className='status err';}}
+async function checkSession(){try{const {data:{session},error}=await db.auth.getSession();if(error)throw error;if(session&&session.user.app_metadata?.lbi_admin===true){showApp(session.user);}try{await loadData()}catch(e){msg('Accesso effettuato, ma il catalogo non si carica: '+e.message,'err');}}}catch(e){$('loginStatus').textContent='Non riesco a verificare la sessione. Ricarica la pagina e riprova.';$('loginStatus').className='status err';}}
 $('quickMenu').onchange=e=>{if(e.target.value){openView(e.target.value);if(e.target.value==='settings')bindSettings();e.target.value='';}};
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openView(b.dataset.open);if(b.dataset.open==='settings')bindSettings();});
 $('backBtn').onclick=()=>{$('workspace').classList.add('hidden');$('dashboard').classList.remove('hidden');$('publishInfo').classList.remove('hidden');};
 $('addBtn').onclick=()=>{if(currentView==='categories')editCategory('');if(currentView==='products')editProduct('');if(currentView==='offers')editOffer(-1);if(currentView==='boxes')editBox(-1);};
 $('draftBtn').onclick=$('draftBtn2').onclick=saveDraft;
-$('publishBtn').onclick=$('publishBtn2').onclick=saveDraft;
+$('publishBtn').onclick=$('publishBtn2').onclick=publish;
 checkSession();
 </script>
 </body></html>
