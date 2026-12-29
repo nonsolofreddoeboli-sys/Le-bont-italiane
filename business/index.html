@@ -218,7 +218,7 @@ function openView(view){
  if(view==='versions'){$('addBtn').classList.add('hidden');renderVersions();return;}
  if(view==='quality'){$('addBtn').classList.add('hidden');renderQuality();return;}
  if(view==='settings'){$('addBtn').classList.add('hidden');$('viewList').innerHTML=settingsForm();return;}
- if(view==='categories')renderCategories();
+ if(view==='categories'){renderCategories();bindCategoryImportExport();}
  if(view==='products'){renderProducts();bindProductImportExport();}
  if(view==='offers')renderOffers();
  if(view==='boxes')renderBoxes();
@@ -672,6 +672,22 @@ async function archiveAllCurrentPhotos(){
  if(done){await persistCatalog();renderMedia($('mediaSearch')?.value||'');status.textContent=done+' fotografie archiviate in area privata. '+errors.length+' errori.';msg('Archivio originale creato nella bozza.','warn');}
  if(errors.length)alert('Alcune foto non sono state archiviate:\n'+errors.join('\n'));
  }catch(e){status.textContent='Backup interrotto: '+e.message;alert(e.message);}finally{button.disabled=false;}
+}
+
+function exportCategoriesCsv(){
+ const headers=['slug','title','parentSlug','published','sortOrder'],rows=(catalog.categories||[]).map(c=>headers.map(k=>csvEscape(c[k]??'')).join(','));
+ const blob=new Blob(['\uFEFF'+[headers.join(','),...rows].join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='categorie-le-bonta-italiane.csv';a.click();URL.revokeObjectURL(url);
+}
+async function importCategoriesCsv(file){
+ const rows=parseCsv(await file.text());if(!rows.length)throw new Error('Il CSV non contiene categorie.');
+ let added=0,updated=0;
+ for(const row of rows){const slug=String(row.slug||'').trim(),title=String(row.title||'').trim();if(!slug||!title)continue;const old=categoryBySlug(slug),parentSlug=String(row.parentSlug||'').trim(),published=row.published===''||row.published===undefined?(old?.published!==false):String(row.published).toLowerCase()==='true';const c={...(old||{}),slug,title,parentSlug,published,sortOrder:Number(row.sortOrder)||old?.sortOrder||0,parent:parentSlug?(categoryBySlug(parentSlug)?.title||''):title,child:parentSlug?title:''};if(old){catalog.categories=catalog.categories.map(x=>x.slug===slug?c:x);updated++;}else{catalog.categories.push(c);catalog.products[slug]=catalog.products[slug]||[];added++;}}
+ if(!added&&!updated)throw new Error('Nessuna categoria valida. Servono slug e title.');
+ await persistCatalog();updateCounts();renderSmartDashboard();openView('categories');msg('Import categorie completato: '+added+' nuove, '+updated+' aggiornate. Bozza privata salvata.','warn');
+}
+function bindCategoryImportExport(){
+ const exp=$('exportCategoriesCsv'),imp=$('importCategoriesCsv'),file=$('categoryCsvFile');if(exp)exp.onclick=exportCategoriesCsv;if(imp&&file)imp.onclick=()=>file.click();
+ if(file)file.onchange=async()=>{const f=file.files?.[0];if(!f)return;try{await importCategoriesCsv(f);}catch(e){alert('Import categorie non riuscito: '+e.message);}finally{file.value='';}};
 }
 
 function loginMessage(error){
