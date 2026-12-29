@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 
 const root = process.cwd();
 const out = path.join(root, 'dist');
@@ -39,5 +40,15 @@ for (const rel of ['index.html', 'business/index.html']) {
   html = html.replace(/<meta[^>]+name=["']robots["'][^>]*>/ig, '');
   html = html.replace('</head>', '<meta name="robots" content="noindex,nofollow,noarchive">\n</head>');
   fs.writeFileSync(file, html);
+}
+for (const rel of ['index.html', 'business/index.html']) {
+  const html = fs.readFileSync(path.join(out, rel), 'utf8');
+  const scripts = html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi);
+  let scriptIndex = 0;
+  for (const match of scripts) {
+    const attrs = match[1] || '';
+    if (/\\bsrc\\s*=|type\\s*=\\s*["'](?:application\\/json|application\\/ld\\+json|module)["']/i.test(attrs)) continue;
+    new vm.Script(match[2], { filename: rel + ':inline-' + (++scriptIndex) });
+  }
 }
 console.log('Preview build generated for isolated Supabase project.');
