@@ -15,15 +15,18 @@ if (parsed.protocol !== 'https:' || parsed.hostname !== expectedHost) {
 if (!key.startsWith('sb_publishable_')) throw new Error('Only a Supabase publishable key is accepted.');
 
 fs.rmSync(out, { recursive: true, force: true });
-fs.cpSync(root, out, {
-  recursive: true,
-  filter(source) {
-    const rel = path.relative(root, source);
-    if (!rel) return true;
-    const parts = rel.split(path.sep);
-    return !parts.some(p => ['.git', '.vercel', 'node_modules', 'dist'].includes(p));
-  }
-});
+for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+  if (['.git', '.vercel', 'node_modules', 'dist'].includes(entry.name)) continue;
+  const source = path.join(root, entry.name);
+  const destination = path.join(out, entry.name);
+  fs.cpSync(source, destination, {
+    recursive: true,
+    filter(item) {
+      const rel = path.relative(source, item);
+      return !rel.split(path.sep).some(part => ['.git', '.vercel', 'node_modules', 'dist'].includes(part));
+    }
+  });
+}
 fs.writeFileSync(path.join(out, 'supabase-config.js'),
   'window.LBI_SUPABASE_CONFIG=Object.freeze(' + JSON.stringify({ url: parsed.origin, publishableKey: key }) + ');\n',
   { mode: 0o644 });
