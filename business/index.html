@@ -203,7 +203,7 @@ function openView(view){
  }else if(view==='categories'){
   $('viewTools').innerHTML='<div class="drag-hint">Gerarchia semplificata: crea sottocategorie scegliendo il genitore. Le categorie principali sono in ordine alfabetico; attivazione e disattivazione sono disponibili direttamente su ogni riga.</div><input class="search" id="searchBox" placeholder="Cerca una categoria o una marca…" style="margin-top:10px">';
  }else if(view==='media'){
-  $('viewTools').innerHTML='<div class="backup-panel"><strong>Studio Fotografico AI gratuito · elaborazione sul dispositivo</strong><p>Rimozione sfondo con BiRefNet tramite BG0 open source. Le foto originali vengono archiviate in un bucket privato di sviluppo; il modello AI gira nel browser e non invia le immagini a un servizio AI esterno. Al primo utilizzo il browser scarica il modello, poi lo riutilizza dalla cache.</p><div class="studio-toolbar"><button type="button" id="aiRemoveSelected">Rimuovi sfondo AI · selezionati</button><button type="button" class="secondary" id="backupExport">Backup catalogo + foto ZIP</button><button type="button" class="secondary" id="backupImport">Ripristina backup ZIP</button><input id="backupZipFile" type="file" accept=".zip,application/zip" hidden></div><div id="studioStatus" class="status" role="status">Seleziona le foto da elaborare. Le modifiche verranno salvate come bozza, mai pubblicate automaticamente.</div><div class="studio-progress"><span id="studioProgress"></span></div></div><input class="search" id="mediaSearch" placeholder="Cerca nelle fotografie…">';
+  $('viewTools').innerHTML='<div class="backup-panel"><strong>Studio Fotografico AI gratuito · elaborazione sul dispositivo</strong><p>Rimozione sfondo con BiRefNet tramite BG0 open source. Le foto originali vengono archiviate in un bucket privato di sviluppo; il modello AI gira nel browser e non invia le immagini a un servizio AI esterno. Al primo utilizzo il browser scarica il modello, poi lo riutilizza dalla cache.</p><div class="studio-toolbar"><button type="button" id="aiRemoveSelected">Rimuovi sfondo AI · selezionati</button><button type="button" class="secondary" id="archiveAllOriginals">Archivia originali esistenti</button><button type="button" class="secondary" id="backupExport">Backup catalogo + foto ZIP</button><button type="button" class="secondary" id="backupImport">Ripristina backup ZIP</button><input id="backupZipFile" type="file" accept=".zip,application/zip" hidden></div><div id="studioStatus" class="status" role="status">Seleziona le foto da elaborare. Le modifiche verranno salvate come bozza, mai pubblicate automaticamente.</div><div class="studio-progress"><span id="studioProgress"></span></div></div><input class="search" id="mediaSearch" placeholder="Cerca nelle fotografie…">';
  }else if(view==='quality'){
   $('viewTools').innerHTML='<div class="drag-hint">Il controllo individua dati mancanti, duplicati e incoerenze. Non modifica automaticamente i prodotti.</div>';
  }else $('viewTools').innerHTML='';
@@ -445,7 +445,7 @@ function renderMedia(q=''){
  document.querySelectorAll('[data-media-preview]').forEach(b=>b.onclick=()=>{const p=allProducts().find(x=>x.id===b.dataset.mediaPreview);const original=p?.originalImages?.at(-1);if(original?.path)previewStoredOriginal(p,original);else showPreview('Fotografia prodotto',p.name,'Non è ancora presente una copia originale archiviata.',p.image);});
  document.querySelectorAll('[data-media-restore]').forEach(b=>b.onclick=()=>restoreOriginal(b.dataset.mediaRestore));
  const ai=$('aiRemoveSelected');if(ai)ai.onclick=processSelectedImages;
- const be=$('backupExport');if(be)be.onclick=exportFullBackup;
+ const archive=$('archiveAllOriginals');if(archive)archive.onclick=archiveAllCurrentPhotos;const be=$('backupExport');if(be)be.onclick=exportFullBackup;
  const bi=$('backupImport'),bf=$('backupZipFile');if(bi&&bf)bi.onclick=()=>bf.click();
  if(bf)bf.onchange=async()=>{const file=bf.files?.[0];if(!file)return;try{await importFullBackup(file);}catch(e){alert('Ripristino backup non riuscito: '+e.message);}finally{bf.value='';}};
 }
@@ -656,6 +656,16 @@ function renderBrands(){
  const rows=[...map.entries()].sort((a,b)=>a[0].localeCompare(b[0],'it'));
  $('viewList').innerHTML='<div class="backup-panel"><strong>Archivio marche e linee</strong><p>Le marche vengono ricavate dalle schede prodotto. Rinomina una marca per aggiornare in una sola operazione tutti i prodotti collegati.</p></div>'+rows.map(([name,count])=>'<div class="item"><div class="item-main"><strong>'+esc(name)+'</strong><small>'+count+' prodotti</small></div><button type="button" class="secondary" data-brand-rename="'+esc(name)+'">Rinomina</button></div>').join('')||'<div class="empty">Nessuna marca indicata nelle schede prodotto.</div>';
  document.querySelectorAll('[data-brand-rename]').forEach(b=>b.onclick=()=>{const old=b.dataset.brandRename,next=prompt('Nuovo nome per la marca "'+old+'":',old);if(next===null||!next.trim()||next.trim()===old)return;allProducts().filter(p=>p.brand===old).forEach(p=>p.brand=next.trim());persistCatalog().then(()=>{renderBrands();renderSmartDashboard();msg('Marca aggiornata su tutte le schede.','warn')}).catch(e=>alert(e.message));});
+}
+
+async function archiveAllCurrentPhotos(){
+ const rows=allProducts().filter(p=>p.image&&!p.originalImages?.length);if(!rows.length)return alert('Tutte le fotografie correnti hanno già una copia originale registrata.');
+ if(!confirm('Archiviare in modo privato '+rows.length+' fotografie correnti? Le immagini del catalogo non verranno modificate.'))return;
+ const button=$('archiveAllOriginals'),status=$('studioStatus'),bar=$('studioProgress');button.disabled=true;let done=0,errors=[];
+ try{for(let i=0;i<rows.length;i++){const p=rows[i];status.textContent='Backup originale '+(i+1)+'/'+rows.length+': '+p.name;try{const response=await fetch(imageFor(p.image));if(!response.ok)throw new Error('Foto non raggiungibile');const blob=await response.blob(),entry=await archiveOriginal(p,blob,p.name+' · copia originale iniziale');p.originalImages=[...(p.originalImages||[]),entry];done++;}catch(e){errors.push(p.name+': '+e.message);}bar.style.width=Math.round((i+1)/rows.length*100)+'%';}
+ if(done){await persistCatalog();renderMedia($('mediaSearch')?.value||'');status.textContent=done+' fotografie archiviate in area privata. '+errors.length+' errori.';msg('Archivio originale creato nella bozza.','warn');}
+ if(errors.length)alert('Alcune foto non sono state archiviate:\n'+errors.join('\n'));
+ }catch(e){status.textContent='Backup interrotto: '+e.message;alert(e.message);}finally{button.disabled=false;}
 }
 
 function loginMessage(error){
