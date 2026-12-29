@@ -235,7 +235,7 @@ async function renderVersions(){
  $('viewList').innerHTML=rows.map(v=>'<div class="item"><div class="item-main"><strong>'+esc(v.version_label||('Versione #'+v.id))+'</strong><small>'+esc(new Date(v.created_at).toLocaleString('it-IT'))+' · ID '+v.id+'</small></div><button class="secondary" data-version-restore="'+v.id+'">Ripristina</button></div>').join('')||'<div class="empty">Non ci sono ancora versioni pubblicate. La prima apparirà dopo una pubblicazione.</div>';
  document.querySelectorAll('[data-version-restore]').forEach(button=>button.onclick=async()=>{
   const id=Number(button.dataset.versionRestore);
-  if(!confirm('Ripristinare la versione #'+id? 'Ripristinare la versione #'+id+'? Il catalogo pubblico di sviluppo verrà aggiornato e sarà registrata una nuova versione.':'Ripristinare questa versione?'))return;
+  if(!confirm('Ripristinare la versione #'+id+'? Il catalogo pubblico di sviluppo verrà aggiornato e sarà registrata una nuova versione.'))return;
   button.disabled=true;
   try{const {data,error}=await db.rpc('restore_catalog_version',{p_version_id:id});if(error)throw error;await loadData();msg('Versione ripristinata. Nuova versione #'+data+'.');renderVersions();}
   catch(e){msg('Ripristino non riuscito: '+e.message,'err');}
@@ -243,18 +243,18 @@ async function renderVersions(){
  });
 }
 
-function csvEscape(value){const s=String(value??'');return /[",\\n\\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function csvEscape(value){const s=String(value??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
 function exportProductsCsv(){
  const headers=['id','name','category','price','salePrice','formatLabel','format','compatibilityLabel','compatibility','published','image','description'];
  const rows=allProducts().map(p=>headers.map(k=>csvEscape(p[k])).join(','));
- const blob=new Blob(['\\uFEFF'+[headers.join(','),...rows].join('\\r\\n')],{type:'text/csv;charset=utf-8'});
+ const blob=new Blob(['\uFEFF'+[headers.join(','),...rows].join('\r\n')],{type:'text/csv;charset=utf-8'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='catalogo-le-bonta-italiane.csv';a.click();URL.revokeObjectURL(url);
 }
 function parseCsv(text){
  const rows=[];let row=[],cell='',quoted=false;
- for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell='';}else if(c==='\\n'){row.push(cell);rows.push(row);row=[];cell='';}else if(c!=='\\r')cell+=c;}
+ for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell='';}else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell='';}else if(c!=='\r')cell+=c;}
  row.push(cell);if(row.length>1||row[0])rows.push(row);
- const headers=(rows.shift()||[]).map(x=>x.replace(/^\\uFEFF/,'').trim());
+ const headers=(rows.shift()||[]).map(x=>x.replace(/^\uFEFF/,'').trim());
  return rows.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??''])));
 }
 async function importProductsCsv(file){
@@ -270,6 +270,7 @@ async function importProductsCsv(file){
   if(old){for(const k of Object.keys(catalog.products))catalog.products[k]=(catalog.products[k]||[]).filter(x=>x.id!==id);updated++;}else added++;
   catalog.products[category]=catalog.products[category]||[];catalog.products[category].push(p);
  }
+ if(!added&&!updated)throw new Error('Nessuna riga valida: verifica le colonne name e category e gli slug delle categorie.');
  await persistCatalog();updateCounts();openView('products');msg('Import CSV completato: '+added+' nuovi prodotti, '+updated+' aggiornati. Salvati come bozza privata.','warn');
 }
 function bindProductImportExport(){
@@ -278,7 +279,6 @@ function bindProductImportExport(){
  if(imp&&file)imp.onclick=()=>file.click();
  if(file)file.onchange=async()=>{const f=file.files?.[0];if(!f)return;try{await importProductsCsv(f);}catch(e){alert('Importazione non riuscita: '+e.message);}finally{file.value='';}};
 }
-
 function renderCategories(q=''){
  const rows=orderedCategories().filter(c=>(c.published!==false)===(contentFilter==='published')&&(categoryPath(c)+' '+c.parent+' '+c.child).toLowerCase().includes(q.toLowerCase()));
  $('viewList').innerHTML='<div class="drag-hint">Trascina le sottocategorie con il dito per riordinarle all’interno del loro gruppo. Le categorie principali restano sempre in ordine alfabetico.</div>'+rows.map(c=>'<div class="item cat-row" data-cat-row="'+esc(c.slug)+'" style="margin-left:'+Math.min(categoryDepth(c.slug)*12,48)+'px">'+(c.parentSlug?'<span class="drag-handle" data-drag-handle="'+esc(c.slug)+'" title="Trascina per riordinare">⠿</span>':'<span class="drag-handle" aria-label="Ordine alfabetico fisso" title="Categoria principale in ordine alfabetico">A–Z</span>')+'<div class="item-main"><strong>'+esc(c.title)+'</strong><small>'+esc(categoryPath(c))+'</small></div><div class="item-menu"><button class="dots-btn" data-cat-menu="'+esc(c.slug)+'" aria-label="Altre azioni">⋯</button><div class="dots-pop hidden" data-cat-pop="'+esc(c.slug)+'"><button data-cat-view="'+esc(c.slug)+'">Anteprima</button><button data-cat-edit="'+esc(c.slug)+'">Modifica</button><button data-cat-toggle="'+esc(c.slug)+'">'+(c.published===false?'Rendi visibile':'Sposta in bozza')+'</button><button class="danger" data-cat-delete="'+esc(c.slug)+'">Elimina</button></div></div></div>').join('')||'<div class="empty">Nessuna categoria trovata.</div>';
