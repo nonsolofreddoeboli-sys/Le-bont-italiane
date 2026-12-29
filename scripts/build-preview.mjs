@@ -72,7 +72,24 @@ const requiredAdminFeatures = [
   'site_content_versions',
   'site_analytics_events',
   'analyticsRange',
-  'catalog-assets'
+  'catalog-assets',
+  'catalog-originals',
+  '@bg0/browser',
+  'removeBackground',
+  'processSelectedImages',
+  'openImageCompare',
+  'originalImages',
+  'restoreOriginal',
+  'exportFullBackup',
+  'importFullBackup',
+  'exportProductsXlsx',
+  'importProductsXlsx',
+  'renderBrands',
+  'renderSmartDashboard',
+  'printCatalogPdf',
+  'category-switch',
+  'xlsx.full.min.js',
+  'jszip.min.js'
 ];
 for (const feature of requiredAdminFeatures) {
   if (!adminHtml.includes(feature)) throw new Error('Preview validation failed: missing admin feature ' + feature);
