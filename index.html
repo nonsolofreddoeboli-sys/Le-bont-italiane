@@ -412,6 +412,7 @@ body.christmas-popup-open{overflow:hidden}
   .menu-toggle span{font-size:16px!important}
 }
 </style>
+<script src="/supabase-config.js"></script>
 </head>
 <body>
 <header class="header"><div class="container header-inner">
@@ -551,8 +552,8 @@ body.christmas-popup-open{overflow:hidden}
   function route(){closeMenu();const hash=decodeURIComponent(location.hash.slice(1))||'home';const cat=bySlug(hash);const brand=SETTINGS.siteName||'Le Bontà Italiane';const seoTitle=SETTINGS.seoTitle||brand+' | Catalogo';const seoDescription=SETTINGS.seoDescription||'Scopri il catalogo Le Bontà Italiane e chiedi informazioni su WhatsApp.';const meta=document.querySelector('meta[name="description"]');if(meta)meta.setAttribute('content',seoDescription);const ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle)ogTitle.setAttribute('content',cat?cat.title+' | '+brand:seoTitle);const ogDescription=document.querySelector('meta[property="og:description"]');if(ogDescription)ogDescription.setAttribute('content',seoDescription);if(cat){renderCategory(cat);document.title=cat.title+' | '+brand}else{renderHome();document.title=seoTitle}window.scrollTo(0,0);}
   async function loadPublishedCatalog(){
     try {
-      const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsa3h4dW14YWtraW9wem5nY2N6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4MzkzMjYsImV4cCI6MjEwODQxNTMyNn0.z2KTD-8_7soPOtIHevh7JIBitg0aVaeofSFHT8-GTQo';
-      const response=await fetch('https://plkxxumxakkiopzngccz.supabase.co/rest/v1/site_content?select=categories,products,settings&id=eq.true',{
+      const config=window.LBI_SUPABASE_CONFIG;if(!config?.url||!config?.publishableKey)throw new Error('Configurazione Supabase mancante: caricamento catalogo bloccato.');const key=config.publishableKey;
+      const response=await fetch(config.url+'/rest/v1/site_content?select=categories,products,settings&id=eq.true',{
         headers:{apikey:key,Authorization:'Bearer '+key},
         cache:'no-store'
       });
@@ -611,10 +612,9 @@ body.christmas-popup-open{overflow:hidden}
 (() => {
   try {
     if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
-    const client = window.supabase.createClient(
-      'https://plkxxumxakkiopzngccz.supabase.co',
-      'sb_publishable_LZtYXRnLbyfA_dIdB3Jgig_Vb_UWmod'
-    );
+    const config = window.LBI_SUPABASE_CONFIG;
+    if (!config?.url || !config?.publishableKey) return;
+    const client = window.supabase.createClient(config.url, config.publishableKey);
     const makeId = () => (window.crypto && crypto.randomUUID)
       ? crypto.randomUUID()
       : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
