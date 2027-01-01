@@ -41,6 +41,9 @@ for (const rel of ['index.html', 'business/index.html']) {
   html = html.replace('</head>', '<meta name="robots" content="noindex,nofollow,noarchive">\n</head>');
   fs.writeFileSync(file, html);
 }
+for (const feature of ['function showConfiguredPopup()', 'SETTINGS.popups', 'setTimeout(showConfiguredPopup,700)']) {
+  if (!homeHtml.includes(feature)) throw new Error('Preview validation failed: missing homepage popup feature ' + feature);
+}
 for (const rel of ['index.html', 'business/index.html']) {
   const html = fs.readFileSync(path.join(out, rel), 'utf8');
   const scripts = html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi);
@@ -91,8 +94,6 @@ const requiredAdminFeatures = [
   'function renderPopups()',
   'function editPopup(i)',
   'popupPreviewBtn',
-  'showConfiguredPopup',
-  'SETTINGS.popups',
   'category-switch',
   'xlsx.full.min.js',
   'jszip.min.js'
