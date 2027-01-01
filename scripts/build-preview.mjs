@@ -41,9 +41,6 @@ for (const rel of ['index.html', 'business/index.html']) {
   html = html.replace('</head>', '<meta name="robots" content="noindex,nofollow,noarchive">\n</head>');
   fs.writeFileSync(file, html);
 }
-for (const feature of ['function showConfiguredPopup()', 'SETTINGS.popups', 'setTimeout(showConfiguredPopup,700)']) {
-  if (!homeHtml.includes(feature)) throw new Error('Preview validation failed: missing homepage popup feature ' + feature);
-}
 for (const rel of ['index.html', 'business/index.html']) {
   const html = fs.readFileSync(path.join(out, rel), 'utf8');
   const scripts = html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi);
@@ -56,6 +53,9 @@ for (const rel of ['index.html', 'business/index.html']) {
 }
 const homeHtml = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 const adminHtml = fs.readFileSync(path.join(out, 'business/index.html'), 'utf8');
+for (const feature of ['function showConfiguredPopup()', 'SETTINGS.popups', 'setTimeout(showConfiguredPopup,700)']) {
+  if (!homeHtml.includes(feature)) throw new Error('Preview validation failed: missing homepage popup feature ' + feature);
+}
 const catalogMarkerAt = homeHtml.indexOf('id="catalog-data"');
 const catalogOpenEnd = catalogMarkerAt < 0 ? -1 : homeHtml.indexOf('>', catalogMarkerAt);
 const catalogClose = catalogOpenEnd < 0 ? -1 : homeHtml.indexOf('</script>', catalogOpenEnd);
