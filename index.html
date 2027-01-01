@@ -571,8 +571,10 @@ body.christmas-popup-open{overflow:hidden}
       $('footer-contact').href='https://wa.me/'+String(SETTINGS.whatsapp||'393270649626').replace(/\\D/g,'');
       menu();
       route();
+      window.setTimeout(showConfiguredPopup,250);
     } catch(error) {
       console.warn('Catalogo online non aggiornato; uso i dati incorporati.',error);
+      window.setTimeout(showConfiguredPopup,700);
     }
   }
   function showConfiguredPopup(){
@@ -608,7 +610,6 @@ body.christmas-popup-open{overflow:hidden}
   }
   setup();
   loadPublishedCatalog();
-  window.setTimeout(showConfiguredPopup,700);
 })();
 </script>
 
