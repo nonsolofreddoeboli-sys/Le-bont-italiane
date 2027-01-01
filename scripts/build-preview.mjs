@@ -53,7 +53,7 @@ for (const rel of ['index.html', 'business/index.html']) {
 }
 const homeHtml = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 const adminHtml = fs.readFileSync(path.join(out, 'business/index.html'), 'utf8');
-for (const feature of ['function showConfiguredPopup()', 'SETTINGS.popups', 'setTimeout(showConfiguredPopup,700)']) {
+for (const feature of ['function showConfiguredPopup()', 'SETTINGS.popups', 'setTimeout(showConfiguredPopup,250)']) {
   if (!homeHtml.includes(feature)) throw new Error('Preview validation failed: missing homepage popup feature ' + feature);
 }
 const catalogMarkerAt = homeHtml.indexOf('id="catalog-data"');
