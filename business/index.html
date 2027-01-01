@@ -112,7 +112,7 @@ button,.menu-select,.field input,.field select{min-height:46px}
 <body>
 <header class="top">
  <a class="brand" href="/" aria-label="Torna alla home Le Bontà Italiane"><span class="brand-mark">✦</span><span>Le Bontà Italiane<small>GESTIONALE</small></span></a>
- <div class="top-right"><a class="home-link" href="/">← Torna al sito</a><select class="menu-select" id="quickMenu" aria-label="Menu gestionale"><option value="">☰ Menu gestionale</option><option value="categories">Categorie</option><option value="products">Prodotti</option><option value="brands">Marche</option><option value="offers">Offerte</option><option value="offers">Locandina homepage</option><option value="boxes">Box</option><option value="media">Libreria media & Studio AI</option><option value="settings">Impostazioni</option><option value="users">Utenti</option><option value="analytics">Statistiche sito</option><option value="versions">Storico versioni</option><option value="quality">Controllo qualità</option></select></div>
+ <div class="top-right"><a class="home-link" href="/">← Torna al sito</a><select class="menu-select" id="quickMenu" aria-label="Menu gestionale"><option value="">☰ Menu gestionale</option><option value="categories">Categorie</option><option value="products">Prodotti</option><option value="brands">Marche</option><option value="offers">Offerte</option><option value="offers">Locandina homepage</option><option value="popups">Pop-up</option><option value="boxes">Box</option><option value="media">Libreria media & Studio AI</option><option value="settings">Impostazioni</option><option value="users">Utenti</option><option value="analytics">Statistiche sito</option><option value="versions">Storico versioni</option><option value="quality">Controllo qualità</option></select></div>
 </header>
 <main class="wrap">
  <section id="login" class="panel" style="max-width:440px;margin:50px auto">
@@ -196,10 +196,12 @@ function openView(view){
  currentView=view;
  if(view==='categories'||view==='products')contentFilter=contentFilter||'published';
  $('dashboard').classList.add('hidden');$('smartDashboard').classList.add('hidden');$('publishInfo').classList.add('hidden');$('workspace').classList.remove('hidden');
- const names={categories:'Categorie e sottocategorie',products:'Schede prodotto e prezzi',brands:'Marche e linee',offers:'Offerte e locandina homepage',boxes:'Le nostre box',media:'Libreria multimediale · Studio Fotografico AI',settings:'Impostazioni del sito',users:'Utenti autorizzati',analytics:'Dashboard statistiche',versions:'Storico versioni e ripristino',quality:'Controllo qualità del catalogo'};
- $('viewTitle').textContent=names[view]||'Gestione';$('addBtn').classList.toggle('hidden',!['categories','products','offers','boxes'].includes(view));
+ const names={categories:'Categorie e sottocategorie',products:'Schede prodotto e prezzi',brands:'Marche e linee',offers:'Offerte e locandina homepage',popups:'Gestione pop-up',boxes:'Le nostre box',media:'Libreria multimediale · Studio Fotografico AI',settings:'Impostazioni del sito',users:'Utenti autorizzati',analytics:'Dashboard statistiche',versions:'Storico versioni e ripristino',quality:'Controllo qualità del catalogo'};
+ $('viewTitle').textContent=names[view]||'Gestione';$('addBtn').classList.toggle('hidden',!['categories','products','offers','popups','boxes'].includes(view));
  if(view==='products'){
   $('viewTools').innerHTML='<div class="backup-panel"><strong>Gestione prezzi e file</strong><p>Modifica i prezzi singolarmente o in blocco. Esporta e importa il catalogo in CSV o Excel. Le celle vuote restano vuote.</p><div class="studio-toolbar"><button type="button" class="secondary" id="exportProductsCsv">Esporta CSV</button><button type="button" class="secondary" id="importProductsCsv">Importa CSV</button><button type="button" class="secondary" id="exportProductsXlsx">Esporta XLSX</button><button type="button" class="secondary" id="importProductsXlsx">Importa XLSX</button><button type="button" class="secondary" id="bulkPriceBtn">Prezzi multipli</button><button type="button" class="secondary" id="bulkVisibleBtn">Attiva selezionati</button><button type="button" class="secondary" id="bulkHiddenBtn">Disattiva selezionati</button><button type="button" class="secondary" id="printCatalogBtn">Catalogo PDF</button></div><input id="productCsvFile" type="file" accept=".csv,text/csv" hidden><input id="productXlsxFile" type="file" accept=".xlsx,.xls" hidden></div><input class="search" id="searchBox" placeholder="Cerca per prodotto, marca o categoria…">';
+ }else if(view==='popups'){
+  renderPopups();return;
  }else if(view==='categories'){
   $('viewTools').innerHTML='<div class="drag-hint">Gerarchia semplificata: crea sottocategorie scegliendo il genitore. Le categorie principali sono in ordine alfabetico; attivazione e disattivazione sono disponibili direttamente su ogni riga.</div><div class="studio-toolbar"><button type="button" class="secondary" id="exportCategoriesCsv">Esporta categorie CSV</button><button type="button" class="secondary" id="importCategoriesCsv">Importa categorie CSV</button><input id="categoryCsvFile" type="file" accept=".csv,text/csv" hidden></div><input class="search" id="searchBox" placeholder="Cerca una categoria o una marca…" style="margin-top:10px">';
  }else if(view==='media'){
@@ -691,6 +693,33 @@ function bindCategoryImportExport(){
  if(file)file.onchange=async()=>{const f=file.files?.[0];if(!f)return;try{await importCategoriesCsv(f);}catch(e){alert('Import categorie non riuscito: '+e.message);}finally{file.value='';}};
 }
 
+function renderPopups(){
+ catalog.settings.popups=Array.isArray(catalog.settings.popups)?catalog.settings.popups:[];
+ const items=catalog.settings.popups;
+ $('viewTools').innerHTML='<div class="backup-panel"><strong>Messaggi e finestre pop-up del sito</strong><p>Crea e modifica finestre promozionali o di avviso. Puoi attivarle, disattivarle, scegliere una foto e decidere se mostrarle una volta per sessione o a ogni visita. Le modifiche restano in bozza finché non pubblichi la bozza di sviluppo.</p><div class="studio-toolbar"><span class="muted">'+items.length+' pop-up configurati</span><button type="button" class="secondary" id="popupPreviewBtn">Anteprima pop-up</button></div></div>';
+ $('viewList').innerHTML=items.map((p,i)=>'<div class="item offer-card">'+(p.image?'<img src="'+esc(imageFor(p.image))+'" alt="Foto pop-up">':'<div class="item-photo">✦</div>')+'<div class="item-main"><strong>'+esc(p.title||'Pop-up senza titolo')+'</strong><small>'+(p.enabled?'Attivo':'Disattivato')+' · '+(p.frequency==='always'?'A ogni visita':'Una volta per sessione')+' · '+esc((p.body||'').slice(0,110))+'</small></div><div class="item-menu"><button class="secondary" type="button" data-popup-edit="'+i+'">Modifica</button><button class="secondary" type="button" data-popup-toggle="'+i+'">'+(p.enabled?'Disattiva':'Attiva')+'</button><button class="dots-btn" type="button" data-popup-delete="'+i+'">×</button></div></div>').join('')||'<div class="empty">Nessun pop-up configurato. Premi “Aggiungi” per creare il primo.</div>';
+ document.querySelectorAll('[data-popup-edit]').forEach(b=>b.onclick=()=>editPopup(+b.dataset.popupEdit));
+ document.querySelectorAll('[data-popup-toggle]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.popupToggle;items[i].enabled=!items[i].enabled;try{await persistCatalog();renderPopups();msg('Stato del pop-up aggiornato nella bozza.','warn')}catch(e){items[i].enabled=!items[i].enabled;alert(e.message)}});
+ document.querySelectorAll('[data-popup-delete]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.popupDelete;if(!confirm('Eliminare questo pop-up?'))return;const old=items.splice(i,1)[0];try{await persistCatalog();renderPopups();msg('Pop-up eliminato dalla bozza.','warn')}catch(e){items.splice(i,0,old);alert(e.message)}});
+ $('popupPreviewBtn').onclick=()=>{const p=items.find(x=>x.enabled)||items[0];if(p)showPopupAdminPreview(p);else alert('Crea prima un pop-up.');};
+}
+function showPopupAdminPreview(p){
+ const image=p.image?'<img src="'+esc(imageFor(p.image))+'" alt="Immagine pop-up" style="display:block;max-width:100%;max-height:42vh;object-fit:contain;margin:0 auto 16px;border-radius:12px">':'';
+ modal('Anteprima pop-up','<div class="offer-stage">'+image+'<div style="text-align:center;padding:18px"><div class="eyebrow">LE BONTÀ ITALIANE</div><h2>'+esc(p.title||'Titolo pop-up')+'</h2><p>'+esc(p.body||'Testo del messaggio')+'</p><strong>'+esc(p.buttonText||'Chiudi')+'</strong></div></div>',()=>true);
+}
+function editPopup(i){
+ catalog.settings.popups=Array.isArray(catalog.settings.popups)?catalog.settings.popups:[];
+ const isNew=i<0,old=catalog.settings.popups[i]||{title:'',body:'',image:'',buttonText:'Chiudi',enabled:false,frequency:'session'};
+ modal(isNew?'Crea pop-up':'Modifica pop-up','<div class="form-grid"><div class="field full"><label>Titolo</label><input id="popupTitle" maxlength="90" value="'+esc(old.title)+'" placeholder="Es. Nuove offerte disponibili"></div><div class="field full"><label>Messaggio</label><textarea id="popupBody" rows="5" maxlength="600" placeholder="Scrivi il messaggio da mostrare ai visitatori">'+esc(old.body||'')+'</textarea></div>'+imagePickerMarkup('popupImageUrl','popupImageFile',old.image||'')+'<div class="field"><label>Testo del pulsante di chiusura</label><input id="popupButtonText" maxlength="40" value="'+esc(old.buttonText||'Chiudi')+'"></div><div class="field"><label>Frequenza</label><select id="popupFrequency"><option value="session" '+((old.frequency||'session')==='session'?'selected':'')+'>Una volta per sessione</option><option value="always" '+(old.frequency==='always'?'selected':'')+'>A ogni visita</option></select></div><div class="field"><label>Stato</label><select id="popupEnabled"><option value="false" '+(old.enabled?'':'selected')+'>Disattivato</option><option value="true" '+(old.enabled?'selected':'')+'>Attivo</option></select></div><div class="field full"><div class="offer-stage" id="popupImagePreview">'+(old.image?'<img src="'+esc(imageFor(old.image))+'" alt="Anteprima pop-up">':'<span class="muted">Anteprima immagine facoltativa</span>')+'</div></div></div>',async()=>{
+  const title=$('popupTitle').value.trim(),body=$('popupBody').value.trim();if(!title)return alert('Inserisci il titolo del pop-up.'),false;
+  const image=await resolveImage('popupImageFile','popupImageUrl','popups'),entry={title,body,image:image||old.image||'',buttonText:$('popupButtonText').value.trim()||'Chiudi',frequency:$('popupFrequency').value,enabled:$('popupEnabled').value==='true',updatedAt:new Date().toISOString()};
+  if(isNew)catalog.settings.popups.push(entry);else catalog.settings.popups[i]=entry;
+  await persistCatalog();renderPopups();msg('Pop-up salvato nella bozza di sviluppo.','warn');return true;
+ });
+ const preview=()=>{const file=$('popupImageFile')?.files?.[0],url=$('popupImageUrl')?.value?.trim(),stage=$('popupImagePreview');if(file){const reader=new FileReader();reader.onload=()=>stage.innerHTML='<img src="'+reader.result+'" alt="Anteprima pop-up">';reader.readAsDataURL(file);}else if(url)stage.innerHTML='<img src="'+esc(url)+'" alt="Anteprima pop-up">';};
+ $('popupImageFile').onchange=preview;$('popupImageUrl').oninput=preview;
+}
+
 function loginMessage(error){
  const raw=String(error?.message||'').toLowerCase();
  if(raw.includes('invalid login credentials'))return 'Email o password non corretti. Controlla anche maiuscole e spazi.';
@@ -735,7 +764,7 @@ async function checkSession(){
 $('quickMenu').onchange=e=>{if(e.target.value){openView(e.target.value);if(e.target.value==='settings')bindSettings();e.target.value='';}};
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openView(b.dataset.open);if(b.dataset.open==='settings')bindSettings();});
 $('backBtn').onclick=()=>{$('workspace').classList.add('hidden');$('dashboard').classList.remove('hidden');$('smartDashboard').classList.remove('hidden');$('publishInfo').classList.remove('hidden');renderSmartDashboard();};
-$('addBtn').onclick=()=>{if(currentView==='categories')editCategory('');if(currentView==='products')editProduct('');if(currentView==='offers')editOffer(-1);if(currentView==='boxes')editBox(-1);};
+$('addBtn').onclick=()=>{if(currentView==='categories')editCategory('');if(currentView==='products')editProduct('');if(currentView==='offers')editOffer(-1);if(currentView==='popups')editPopup(-1);if(currentView==='boxes')editBox(-1);};
 $('draftBtn').onclick=$('draftBtn2').onclick=saveDraft;
 $('publishBtn').onclick=$('publishBtn2').onclick=publish;
 checkSession();
