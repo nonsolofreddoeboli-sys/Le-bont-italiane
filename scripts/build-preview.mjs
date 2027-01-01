@@ -32,10 +32,10 @@ for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
   });
 }
 fs.writeFileSync(path.join(out, 'supabase-config.js'),
-  'window.LBI_SUPABASE_CONFIG=Object.freeze(' + JSON.stringify({ url: parsed.origin, publishableKey: key }) + ');\\n',
+  'window.LBI_SUPABASE_CONFIG=Object.freeze(' + JSON.stringify({ url: parsed.origin, publishableKey: key }) + ');\n',
   { mode: 0o644 });
 fs.writeFileSync(path.join(out, 'robots.txt'),
-  isProduction ? 'User-agent: *\\nAllow: /\\n' : 'User-agent: *\\nDisallow: /\\n');
+  isProduction ? 'User-agent: *\nAllow: /\n' : 'User-agent: *\nDisallow: /\n');
 
 for (const rel of ['index.html', 'business/index.html']) {
   const file = path.join(out, rel);
@@ -43,17 +43,17 @@ for (const rel of ['index.html', 'business/index.html']) {
   let html = fs.readFileSync(file, 'utf8');
   html = html.replace(/<meta[^>]+name=["']robots["'][^>]*>/ig, '');
   if (!isProduction) {
-    html = html.replace('</head>', '<meta name="robots" content="noindex,nofollow,noarchive">\\n</head>');
+    html = html.replace('</head>', '<meta name="robots" content="noindex,nofollow,noarchive">\n</head>');
   }
   fs.writeFileSync(file, html);
 }
 for (const rel of ['index.html', 'business/index.html']) {
   const html = fs.readFileSync(path.join(out, rel), 'utf8');
-  const scripts = html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi);
+  const scripts = html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi);
   let scriptIndex = 0;
   for (const match of scripts) {
     const attrs = match[1] || '';
-    if (/\\bsrc\\s*=|type\\s*=\\s*["'](?:application\\/json|application\\/ld\\+json|module)["']/i.test(attrs)) continue;
+    if (/\bsrc\s*=|type\s*=\s*["'](?:application\/json|application\/ld\\+json|module)["']/i.test(attrs)) continue;
     new vm.Script(match[2], { filename: rel + ':inline-' + (++scriptIndex) });
   }
 }
