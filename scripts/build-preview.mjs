@@ -88,6 +88,11 @@ const requiredAdminFeatures = [
   'renderBrands',
   'renderSmartDashboard',
   'printCatalogPdf',
+  'function renderPopups()',
+  'function editPopup(i)',
+  'popupPreviewBtn',
+  'showConfiguredPopup',
+  'SETTINGS.popups',
   'category-switch',
   'xlsx.full.min.js',
   'jszip.min.js'
