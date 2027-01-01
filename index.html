@@ -575,13 +575,18 @@ body.christmas-popup-open{overflow:hidden}
       console.warn('Catalogo online non aggiornato; uso i dati incorporati.',error);
     }
   }
-  function showChristmasPopup(){
-    let alreadyShown=false;
-    try{alreadyShown=sessionStorage.getItem('lbi-christmas-greetings-2026-v2')==='1';}catch(_){}
-    if(alreadyShown)return;
+  function showConfiguredPopup(){
+    const popup=(Array.isArray(SETTINGS.popups)?SETTINGS.popups:[]).find(item=>item&&item.enabled===true);
+    if(!popup)return;
+    const key='lbi-managed-popup-'+String(popup.id||popup.updatedAt||popup.title||'default');
+    if(popup.frequency!=='always'){
+      let alreadyShown=false;try{alreadyShown=sessionStorage.getItem(key)==='1';}catch(_){}
+      if(alreadyShown)return;
+    }
     const modal=make('div','christmas-modal');
-    modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','christmas-title');
-    modal.innerHTML='<div class="christmas-card"><button class="christmas-close" type="button" aria-label="Chiudi">×</button><div class="christmas-ornament" aria-hidden="true">✦　❄　✦</div><span class="christmas-kicker">LE BONTÀ ITALIANE</span><h2 id="christmas-title">Buon Natale</h2><div class="christmas-rule" aria-hidden="true"></div><p>Le Bontà Italiane vi augura un sereno Natale, ricco di gioia, amore e momenti speciali.</p><strong>Buone Feste!</strong><button class="christmas-continue" type="button">Grazie, continua</button></div>';
+    modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label',popup.title||'Avviso');
+    const photo=popup.image?'<img src="'+esc(photoURL(popup.image))+'" alt="" style="display:block;width:100%;max-height:42vh;object-fit:contain;margin:0 auto 18px;border-radius:12px">':'';
+    modal.innerHTML='<div class="christmas-card"><button class="christmas-close" type="button" aria-label="Chiudi">×</button>'+photo+'<span class="christmas-kicker">LE BONTÀ ITALIANE</span><h2>'+esc(popup.title||'Avviso')+'</h2><div class="christmas-rule" aria-hidden="true"></div><p style="white-space:pre-line">'+esc(popup.body||'')+'</p><button class="christmas-continue" type="button">'+esc(popup.buttonText||'Chiudi')+'</button></div>';
     const dismiss=()=>{modal.remove();document.body.classList.remove('christmas-popup-open');document.removeEventListener('keydown',onKey);};
     const onKey=ev=>{if(ev.key==='Escape')dismiss();};
     modal.addEventListener('click',ev=>{if(ev.target===modal)dismiss();});
@@ -590,7 +595,7 @@ body.christmas-popup-open{overflow:hidden}
     modal.querySelector('.christmas-continue').addEventListener('click',dismiss);
     document.addEventListener('keydown',onKey);
     document.body.append(modal);document.body.classList.add('christmas-popup-open');
-    try{sessionStorage.setItem('lbi-christmas-greetings-2026-v2','1');}catch(_){}
+    if(popup.frequency!=='always'){try{sessionStorage.setItem(key,'1');}catch(_){}}
     modal.querySelector('.christmas-close').focus();
   }
   function setup(){
@@ -603,7 +608,7 @@ body.christmas-popup-open{overflow:hidden}
   }
   setup();
   loadPublishedCatalog();
-  window.setTimeout(showChristmasPopup,700);
+  window.setTimeout(showConfiguredPopup,700);
 })();
 </script>
 
